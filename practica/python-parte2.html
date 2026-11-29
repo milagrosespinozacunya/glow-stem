@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pandas: Tus datos en tablas</title>
+<meta name="description" content="Curso interactivo de pandas desde cero. Aprende a analizar datos con Python de verdad corriendo dentro de la página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  --blanco:#FFFFFF;
+  --rosa-fuerte:#D81B7E;
+  --rosa:#FF5FA2;
+  --rosa-suave:#FFF2F8;
+  --rosa-borde:#F8D3E5;
+  --oro:#B88A1F;
+  --oro-claro:#F3D27C;
+  --tinta:#3B2435;
+  --tinta-suave:#7C5E6E;
+  --exito:#1A8F6A;
+  --exito-fondo:#EAF9F3;
+  --error:#C62B57;
+  --error-fondo:#FFF0F3;
+  --aviso:#A86A00;
+  --aviso-fondo:#FFF8E8;
+  --sombra:0 10px 30px -18px rgba(216,27,126,.55);
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --cuerpo:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--blanco);color:var(--tinta);
+  font-family:var(--cuerpo);font-size:16px;line-height:1.65;
+  -webkit-text-size-adjust:100%;
+}
+img{max-width:100%}
+[hidden]{display:none!important}
+.envoltura{
+  width:100%;max-width:820px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--blanco);z-index:60}
+h1,h2,h3,h4{font-family:var(--display);color:var(--rosa-fuerte);text-wrap:balance;margin:0;line-height:1.18;font-weight:700}
+h1{font-size:clamp(2rem,8vw,3.1rem)}
+h2{font-size:clamp(1.5rem,5.6vw,2.1rem)}
+h3{font-size:1.18rem}
+p{margin:0}
+a{color:var(--rosa-fuerte)}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px;border-radius:8px}
+.brillos{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.brillo{position:absolute;color:var(--oro-claro);opacity:.85;animation:destello 3.6s ease-in-out infinite}
+.brillo svg{display:block}
+@keyframes destello{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.1) rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.brillo{animation:none;opacity:.6}*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rosa-borde)}
+.barra-fila{display:flex;align-items:center;gap:10px;padding-block:9px}
+.marca{font-family:var(--display);font-weight:700;color:var(--rosa-fuerte);font-size:1.05rem;white-space:nowrap}
+.marca span{color:var(--oro)}
+.progreso-caja{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.progreso-riel{flex:1;min-width:40px;height:9px;border-radius:99px;background:var(--rosa-suave);border:1px solid var(--rosa-borde);overflow:hidden}
+.progreso-barra{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--rosa),var(--rosa-fuerte) 60%,var(--oro-claro));transition:width .5s ease}
+.progreso-texto{font-size:.78rem;font-weight:800;color:var(--rosa-fuerte);font-variant-numeric:tabular-nums;white-space:nowrap}
+.riel{display:flex;gap:7px;overflow-x:auto;padding-block:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.riel::-webkit-scrollbar{height:5px}
+.riel::-webkit-scrollbar-thumb{background:var(--rosa-borde);border-radius:9px}
+.chip{flex:0 0 auto;border:1px solid var(--rosa-borde);background:var(--blanco);color:var(--tinta-suave);
+  border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;white-space:nowrap;position:relative}
+.chip[aria-current="true"]{background:var(--rosa-fuerte);border-color:var(--rosa-fuerte);color:#fff}
+.chip.hecho::after{content:"✓";margin-left:6px;color:var(--oro);font-weight:800}
+.chip[aria-current="true"].hecho::after{color:var(--oro-claro)}
+.portada{position:relative;padding-block:28px 22px;text-align:center}
+.portada .contenido{position:relative;z-index:1}
+.cinta{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--oro);background:#FFFBF0;border:1px solid #F3E3BE;border-radius:99px;padding:5px 14px}
+.portada h1{margin-block:14px 10px}
+.portada h1 em{font-style:italic;color:var(--oro)}
+.bajada{color:var(--tinta-suave);max-width:46ch;margin:0 auto;font-size:1.02rem}
+.portada-acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.tarjetas-ruta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:22px;text-align:left}
+.ruta-item{border:1px solid var(--rosa-borde);border-radius:16px;padding:12px 14px;background:var(--rosa-suave)}
+.ruta-item .n{font-family:var(--display);font-size:1.5rem;color:var(--oro);line-height:1}
+.ruta-item b{display:block;color:var(--rosa-fuerte);font-size:.95rem;margin-top:2px}
+.ruta-item small{color:var(--tinta-suave);font-size:.84rem;line-height:1.4;display:block}
+.btn{border-radius:99px;border:1px solid var(--rosa-fuerte);background:var(--rosa-fuerte);color:#fff;
+  padding:10px 18px;font-weight:800;font-size:.92rem;box-shadow:var(--sombra);transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn.fantasma{background:var(--blanco);color:var(--rosa-fuerte);box-shadow:none}
+.btn.oro{background:linear-gradient(135deg,#F7E2AE,#E8C06A);border-color:#DDB055;color:#6A4A05}
+.btn.chico{padding:7px 13px;font-size:.82rem;font-weight:700}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.modulo{padding-block:22px 8px;position:relative}
+.modulo-cab{position:relative;padding-block:6px 14px}
+.ojal{font-size:.73rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--oro)}
+.meta-modulo{color:var(--tinta-suave);font-size:.9rem;margin-top:8px}
+.bloque{margin-top:18px}
+.bloque > p + p{margin-top:12px}
+.lista{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:9px}
+.lista li{position:relative;padding-left:24px;color:var(--tinta)}
+.lista li::before{content:"✦";position:absolute;left:4px;top:0;color:var(--oro);font-size:.85rem}
+.lista.numerada{counter-reset:paso}
+.lista.numerada li{counter-increment:paso}
+.lista.numerada li::before{content:counter(paso);font-family:var(--display);font-weight:700;color:var(--rosa-fuerte);font-size:.95rem;left:2px}
+.nota{border-left:4px solid var(--oro-claro);background:#FFFBF0;border-radius:0 14px 14px 0;padding:12px 14px;margin-top:16px;font-size:.95rem}
+.nota b{color:var(--oro)}
+.nota.rosa{border-left-color:var(--rosa);background:var(--rosa-suave)}
+.nota.rosa b{color:var(--rosa-fuerte)}
+.nota.lineas p{margin:0}
+.nota.lineas p + p{margin-top:7px}
+code.en-linea{font-family:var(--mono);font-size:.88em;background:var(--rosa-suave);border:1px solid var(--rosa-borde);
+  border-radius:6px;padding:1px 5px;color:var(--rosa-fuerte);white-space:nowrap}
+.tabla-envoltura{overflow-x:auto;border:1px solid var(--rosa-borde);border-radius:14px;margin-top:12px;background:var(--blanco)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:min-content}
+th,td{padding:7px 11px;text-align:left;border-bottom:1px solid var(--rosa-borde);white-space:nowrap}
+th{background:var(--rosa-suave);color:var(--rosa-fuerte);font-weight:800;font-size:.76rem;letter-spacing:.04em;text-transform:uppercase}
+td{font-variant-numeric:tabular-nums;color:var(--tinta)}
+tr:last-child td{border-bottom:none}
+tr.apagada td{opacity:.42}
+tr.coincide td{background:#FFF4D6}
+</style>
+<style>
+.codigo{position:relative;margin-top:14px;border:1px solid var(--rosa-borde);border-radius:16px;overflow:hidden;background:#FFF9FC}
+.codigo-cab{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--rosa-suave);border-bottom:1px solid var(--rosa-borde)}
+.codigo-cab span.et{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa-fuerte)}
+.codigo-cab .acciones{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+pre{margin:0;padding:13px 14px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.7;color:var(--tinta);tab-size:4}
+pre code{font-family:inherit}
+.k{color:var(--rosa-fuerte);font-weight:700}
+.f{color:var(--oro);font-weight:700}
+.s{color:#1A8F6A}
+.n{color:#B5367A}
+.c{color:#A98FA0;font-style:italic}
+.lab{border:1px solid var(--rosa-borde);border-radius:18px;overflow:hidden;margin-top:14px;background:var(--blanco);box-shadow:var(--sombra)}
+.lab-cab{display:flex;align-items:center;gap:8px;padding:9px 13px;background:linear-gradient(90deg,var(--rosa-suave),#FFFBF0);border-bottom:1px solid var(--rosa-borde)}
+.lab-cab b{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa-fuerte)}
+textarea.editor{width:100%;border:none;border-top:1px solid var(--rosa-borde);padding:12px 13px;font-family:var(--mono);
+  font-size:.86rem;line-height:1.7;color:var(--tinta);background:#FFFDFE;resize:vertical;min-height:120px;display:block;tab-size:4}
+textarea.editor:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 2px var(--rosa-borde)}
+.lab-acciones{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;border-top:1px solid var(--rosa-borde);background:#FFFCFD}
+.salida{border-top:1px solid var(--rosa-borde);padding:12px}
+.salida .resumen{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--oro);margin-bottom:6px}
+pre.consola{background:#FFFBFD;border:1px solid var(--rosa-borde);border-radius:12px;padding:11px 13px;
+  font-size:.84rem;white-space:pre-wrap;word-break:break-word;color:var(--tinta);max-height:330px;overflow-y:auto}
+pre.consola.vacia{color:var(--tinta-suave);font-style:italic}
+pre.consola.rota{background:var(--error-fondo);border-color:#F7C9D5;color:var(--error)}
+.mensaje{border-radius:12px;padding:10px 13px;font-size:.9rem;margin-top:10px}
+.mensaje.ok{background:var(--exito-fondo);color:var(--exito);border:1px solid #BCE8D8}
+.mensaje.mal{background:var(--error-fondo);color:var(--error);border:1px solid #F7C9D5}
+.mensaje.info{background:var(--aviso-fondo);color:var(--aviso);border:1px solid #F3E3BE}
+.mensaje b{font-weight:800}
+.ayuda{margin-top:10px;border:1px dashed var(--rosa-borde);border-radius:14px;padding:11px 13px;background:var(--rosa-suave);font-size:.92rem}
+.ayuda h5{margin:0 0 6px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);font-family:var(--cuerpo);font-weight:800}
+.ayuda pre{padding:0;background:none;font-size:.82rem}
+.consigna{border:1px solid var(--rosa-borde);border-left:5px solid var(--rosa);border-radius:0 16px 16px 0;padding:13px 15px;background:var(--rosa-suave)}
+.consigna .et{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--rosa-fuerte);display:block;margin-bottom:4px}
+.ejercicio{margin-top:20px}
+.insignia{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;color:var(--exito);background:var(--exito-fondo);
+  border:1px solid #BCE8D8;border-radius:99px;padding:3px 10px;margin-left:8px}
+.motor{display:flex;align-items:center;gap:9px;font-size:.84rem;padding:10px 14px;border-radius:14px;
+  border:1px solid #F3E3BE;background:var(--aviso-fondo);color:var(--aviso);margin-top:12px}
+.motor.listo{border-color:#BCE8D8;background:var(--exito-fondo);color:var(--exito)}
+.motor.falla{border-color:#F7C9D5;background:var(--error-fondo);color:var(--error)}
+.girando{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+  animation:girar .8s linear infinite;flex-shrink:0}
+@keyframes girar{to{transform:rotate(360deg)}}
+.quiz{border:1px solid var(--rosa-borde);border-radius:18px;padding:15px;margin-top:18px;background:#FFFDFE;position:relative;overflow:hidden}
+.quiz h4{color:var(--rosa-fuerte);font-family:var(--display);font-size:1.05rem;font-weight:700}
+.quiz .pregunta{font-weight:700;margin-top:4px}
+.opciones{display:grid;gap:8px;margin-top:11px}
+.opcion{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--rosa-borde);
+  background:var(--blanco);border-radius:13px;padding:10px 12px;font-size:.93rem;color:var(--tinta);transition:all .15s ease}
+.opcion .letra{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--rosa-suave);color:var(--rosa-fuerte);
+  font-weight:800;font-size:.76rem;display:grid;place-items:center;font-family:var(--mono)}
+.opcion:hover:not(:disabled){border-color:var(--rosa);background:var(--rosa-suave)}
+.opcion.correcta{border-color:#9BDFC6;background:var(--exito-fondo);color:var(--exito);font-weight:700}
+.opcion.correcta .letra{background:#C8EFE1;color:var(--exito)}
+.opcion.incorrecta{border-color:#F3B9C9;background:var(--error-fondo);color:var(--error)}
+.opcion.incorrecta .letra{background:#F9D5DF;color:var(--error)}
+.opcion:disabled{cursor:default}
+.controles{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pestana{border:1px solid var(--rosa-borde);background:var(--blanco);color:var(--tinta-suave);border-radius:99px;
+  padding:6px 13px;font-size:.82rem;font-weight:700}
+.pestana[aria-pressed="true"]{background:var(--rosa-fuerte);color:#fff;border-color:var(--rosa-fuerte)}
+.visor{border:1px solid var(--rosa-borde);border-radius:18px;padding:14px;margin-top:12px;background:#FFFDFE}
+.pie-tabla{margin-top:11px;font-size:.86rem;color:var(--tinta-suave)}
+.pie-tabla b{color:var(--tinta)}
+.marcador{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:11px 15px;border-radius:14px;
+  background:linear-gradient(100deg,var(--rosa-suave),#FFFBF0);border:1px solid var(--rosa-borde)}
+.marcador .cifra{font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--rosa-fuerte);line-height:1}
+.marcador .rotulo{font-size:.86rem;font-weight:700;color:var(--oro);letter-spacing:.03em}
+.nav-modulo{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:26px;padding-block:16px;border-top:1px solid var(--rosa-borde)}
+.pie{text-align:center;color:var(--tinta-suave);font-size:.82rem;padding-block:26px 34px;border-top:1px solid var(--rosa-borde);margin-top:20px;position:relative}
+.certificado{border:2px solid var(--oro-claro);border-radius:20px;padding:22px;text-align:center;background:linear-gradient(160deg,#FFFBF0,#FFF2F8);position:relative;overflow:hidden;margin-top:18px}
+.certificado h3{font-size:1.5rem;color:var(--rosa-fuerte)}
+.certificado .sello{font-family:var(--display);font-style:italic;color:var(--oro);font-size:1.05rem}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="envoltura">
+    <div class="barra-fila">
+      <div class="marca">pandas <span>✦</span> Glow</div>
+      <div class="progreso-caja">
+        <div class="progreso-riel" role="progressbar" aria-label="Progreso del curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraProgreso">
+          <div class="progreso-barra" id="progresoRelleno"></div>
+        </div>
+        <span class="progreso-texto" id="progresoTexto">0%</span>
+      </div>
+    </div>
+    <nav class="riel" id="riel" aria-label="Módulos del curso"></nav>
+  </div>
+</header>
+
+<main>
+  <section class="portada envoltura" id="portada">
+    <div class="brillos" id="brillosPortada" aria-hidden="true"></div>
+    <div class="contenido">
+      <span class="cinta">✦ Parte 2 de 6 ✦ 12 módulos</span>
+      <h1>pandas: tus datos en <em>tablas</em></h1>
+      <p class="bajada">La herramienta que usan el 99% de las científicas de datos. Aprende a filtrar, agrupar y analizar datos como profesional, con Python de verdad corriendo en esta página.</p>
+      <div id="estadoMotor" class="motor" style="max-width:520px;margin:18px auto 0">
+        <span class="girando"></span>
+        <span id="estadoMotorTexto">Preparando Python + pandas… (la primera vez tarda 10-15 segundos)</span>
+      </div>
+      <div class="portada-acciones">
+        <button class="btn" id="btnEmpezar">Empezar por el módulo 1</button>
+        <button class="btn fantasma" id="btnSeguir">Continuar donde quedé</button>
+      </div>
+      <div class="tarjetas-ruta">
+        <div class="ruta-item"><div class="n">01</div><b>Tu primera tabla</b><small>Qué es un DataFrame, cómo verlo, qué tiene.</small></div>
+        <div class="ruta-item"><div class="n">02</div><b>Seleccionar y filtrar</b><small>Columnas, filas, condiciones y .query().</small></div>
+        <div class="ruta-item"><div class="n">03</div><b>Transformar</b><small>Ordenar, crear columnas, apply y groupby.</small></div>
+        <div class="ruta-item"><div class="n">04</div><b>Unir y analizar</b><small>Merge, texto, fechas y tu primer análisis.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="envoltura" id="contenedorModulo">
+    <article class="modulo" id="vista" tabindex="-1"></article>
+    <div class="nav-modulo">
+      <button class="btn fantasma chico" id="btnAnterior">← Anterior</button>
+      <span class="progreso-texto" id="posicionTexto"></span>
+      <button class="btn chico" id="btnSiguiente">Siguiente →</button>
+    </div>
+  </div>
+</main>
+
+<footer class="pie envoltura">
+  <div class="brillos" id="brillosPie" aria-hidden="true"></div>
+  <p>Tu progreso se guarda en este navegador. El Python que corre aquí es real (Pyodide + pandas): puedes romper lo que quieras, todo se reinicia al recargar.</p>
+  <p style="margin-top:8px"><button class="btn fantasma chico" id="btnReiniciar">Reiniciar mi progreso</button></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pyodide@314.0.7/pyodide.js"></script>
+<script>
+const PREAMBULO = `
+import pandas as pd
+import numpy as np
+
+productos = pd.DataFrame([
+    {"producto_id": 1, "nombre": "Serum Vitamina C",      "categoria": "serum",      "precio": 89.0,  "stock": 40},
+    {"producto_id": 2, "nombre": "Crema Hidratante Rosa", "categoria": "crema",      "precio": 65.5,  "stock": 25},
+    {"producto_id": 3, "nombre": "Protector Solar FPS50", "categoria": "proteccion", "precio": 72.0,  "stock": 60},
+    {"producto_id": 4, "nombre": "Limpiador Suave",       "categoria": "limpieza",   "precio": 38.0,  "stock": 80},
+    {"producto_id": 5, "nombre": "Serum Niacinamida",     "categoria": "serum",      "precio": 79.0,  "stock": 18},
+    {"producto_id": 6, "nombre": "Mascarilla Oro",        "categoria": "mascarilla", "precio": 120.0, "stock": 12},
+    {"producto_id": 7, "nombre": "Tonico Rosas",          "categoria": "limpieza",   "precio": 45.0,  "stock": 35},
+    {"producto_id": 8, "nombre": "Contorno de Ojos",      "categoria": "crema",      "precio": 95.0,  "stock": 0},
+    {"producto_id": 9, "nombre": "Exfoliante AHA",        "categoria": "limpieza",   "precio": 58.0,  "stock": 22},
+    {"producto_id": 10,"nombre": "Aceite Rosa Mosqueta",  "categoria": "aceite",     "precio": 110.0, "stock": 9},
+])
+
+clientas = pd.DataFrame([
+    {"clienta_id": 1, "nombre": "Valeria Rios",    "ciudad": "Lima",     "membresia": "glow",    "compras": 5},
+    {"clienta_id": 2, "nombre": "Camila Soto",     "ciudad": "Arequipa", "membresia": "basico",  "compras": 2},
+    {"clienta_id": 3, "nombre": "Fernanda Luna",   "ciudad": "Bogota",   "membresia": "glow",    "compras": 3},
+    {"clienta_id": 4, "nombre": "Antonia Vera",    "ciudad": "Santiago", "membresia": "premium", "compras": 4},
+    {"clienta_id": 5, "nombre": "Paula Gomez",     "ciudad": "Santiago", "membresia": "glow",    "compras": 2},
+    {"clienta_id": 6, "nombre": "Micaela Torres",  "ciudad": "Arequipa", "membresia": "premium", "compras": 2},
+    {"clienta_id": 7, "nombre": "Ximena Rojas",    "ciudad": "Lima",     "membresia": "basico",  "compras": 0},
+    {"clienta_id": 8, "nombre": "Carolina Vega",   "ciudad": "Quito",    "membresia": "glow",    "compras": 0},
+])
+
+ventas = pd.DataFrame([
+    {"venta_id": 1,  "fecha": "2026-01-15", "clienta_id": 1, "producto_id": 1,  "cantidad": 2, "total": 178.0},
+    {"venta_id": 2,  "fecha": "2026-01-18", "clienta_id": 3, "producto_id": 3,  "cantidad": 1, "total": 72.0},
+    {"venta_id": 3,  "fecha": "2026-02-02", "clienta_id": 1, "producto_id": 6,  "cantidad": 1, "total": 120.0},
+    {"venta_id": 4,  "fecha": "2026-02-14", "clienta_id": 4, "producto_id": 2,  "cantidad": 3, "total": 196.5},
+    {"venta_id": 5,  "fecha": "2026-02-28", "clienta_id": 2, "producto_id": 4,  "cantidad": 2, "total": 76.0},
+    {"venta_id": 6,  "fecha": "2026-03-05", "clienta_id": 5, "producto_id": 1,  "cantidad": 1, "total": 89.0},
+    {"venta_id": 7,  "fecha": "2026-03-10", "clienta_id": 1, "producto_id": 5,  "cantidad": 1, "total": 79.0},
+    {"venta_id": 8,  "fecha": "2026-03-22", "clienta_id": 6, "producto_id": 7,  "cantidad": 2, "total": 90.0},
+    {"venta_id": 9,  "fecha": "2026-04-01", "clienta_id": 3, "producto_id": 10, "cantidad": 1, "total": 110.0},
+    {"venta_id": 10, "fecha": "2026-04-15", "clienta_id": 4, "producto_id": 9,  "cantidad": 2, "total": 116.0},
+    {"venta_id": 11, "fecha": "2026-04-20", "clienta_id": 7, "producto_id": 1,  "cantidad": 1, "total": 89.0},
+    {"venta_id": 12, "fecha": "2026-05-03", "clienta_id": 1, "producto_id": 3,  "cantidad": 1, "total": 72.0},
+    {"venta_id": 13, "fecha": "2026-05-18", "clienta_id": 2, "producto_id": 6,  "cantidad": 1, "total": 120.0},
+    {"venta_id": 14, "fecha": "2026-06-01", "clienta_id": 5, "producto_id": 2,  "cantidad": 2, "total": 131.0},
+    {"venta_id": 15, "fecha": "2026-06-12", "clienta_id": 3, "producto_id": 5,  "cantidad": 1, "total": 79.0},
+    {"venta_id": 16, "fecha": "2026-07-04", "clienta_id": 8, "producto_id": 4,  "cantidad": 3, "total": 114.0},
+    {"venta_id": 17, "fecha": "2026-07-19", "clienta_id": 1, "producto_id": 10, "cantidad": 1, "total": 110.0},
+    {"venta_id": 18, "fecha": "2026-08-02", "clienta_id": 4, "producto_id": 6,  "cantidad": 1, "total": 120.0},
+    {"venta_id": 19, "fecha": "2026-08-25", "clienta_id": 6, "producto_id": 1,  "cantidad": 1, "total": 89.0},
+    {"venta_id": 20, "fecha": "2026-09-10", "clienta_id": 2, "producto_id": 3,  "cantidad": 2, "total": 144.0},
+])
+ventas["fecha"] = pd.to_datetime(ventas["fecha"])
+`;
+
+const MODULOS = [
+{
+ id:'m1', nivel:'Tu primera tabla', titulo:'¿Qué es pandas?',
+ meta:'pandas es LA herramienta de datos en Python. Aquí creas tu primera tabla y aprendes a mirarla.',
+ bloques:[
+  {t:'p',html:'En la Parte 1 guardabas los productos como una lista de diccionarios. Funcionaba, pero cada vez que querías filtrar o sumar necesitabas un bucle. <b>pandas</b> resuelve eso: le das tus datos y te da una tabla con la que puedes hacer todo sin escribir bucles.'},
+  {t:'p',html:'La tabla de pandas se llama <b>DataFrame</b>. Piénsalo como una hoja de Excel que vive dentro de Python: tiene filas, columnas, y puedes filtrarla, ordenarla y hacer cuentas con una sola línea.'},
+  {t:'codigo',titulo:'Tu primer DataFrame',ejecutable:true,py:'import pandas as pd\n\nprint(productos)'},
+  {t:'nota',html:'<b>¿Por qué pd?</b> La línea <code class="en-linea">import pandas as pd</code> le dice a Python "carga pandas y déjame llamarlo pd para escribir menos". Es una convención universal: todo el mundo lo llama pd.'},
+  {t:'p',html:'Eso que ves ya no es una lista de diccionarios: es una tabla de verdad. Tiene un <b>índice</b> (los números 0, 1, 2… a la izquierda), <b>columnas</b> con nombre, y cada fila es un producto.'},
+  {t:'h',txt:'Las tres preguntas que siempre haces primero'},
+  {t:'p',html:'Cuando recibes un DataFrame nuevo, lo primero es entender qué tiene adentro. Estos tres comandos te lo dicen todo:'},
+  {t:'codigo',titulo:'Conocer tus datos',ejecutable:true,py:'print("Dimensiones:", productos.shape)\nprint()\nprint("Columnas:", list(productos.columns))\nprint()\nprint(productos.dtypes)'},
+  {t:'lista',items:[
+    '<code class="en-linea">.shape</code> te dice (filas, columnas). Aquí: 10 filas y 5 columnas.',
+    '<code class="en-linea">.columns</code> te da los nombres de las columnas.',
+    '<code class="en-linea">.dtypes</code> te dice de qué tipo es cada columna: object es texto, float64 es decimal, int64 es entero.'
+  ]},
+  {t:'h',txt:'Ver solo un pedazo'},
+  {t:'p',html:'Cuando la tabla tiene miles de filas no quieres verla entera. <code class="en-linea">.head()</code> muestra las primeras 5 y <code class="en-linea">.tail()</code> las últimas 5. Puedes pedirle un número distinto.'},
+  {t:'codigo',titulo:'head y tail',ejecutable:true,py:'print(productos.head(3))\nprint()\nprint(productos.tail(2))'},
+  {t:'nota',estilo:'rosa',html:'<b>Regla de oro:</b> cada vez que cargues datos nuevos, tu primer movimiento es siempre <code class="en-linea">.shape</code>, <code class="en-linea">.dtypes</code> y <code class="en-linea">.head()</code>. Así no trabajas a ciegas.'},
+  {t:'h',txt:'Los tres DataFrames de esta guía'},
+  {t:'p',html:'En esta guía ya vienen cargados tres DataFrames de Glow Lab: <code class="en-linea">productos</code> (10 filas), <code class="en-linea">clientas</code> (8 filas) y <code class="en-linea">ventas</code> (20 filas). Los vas a usar en todos los ejercicios.'},
+  {t:'widget',w:'datos'},
+  {t:'codigo',titulo:'Las tres tablas',ejecutable:true,py:'print("productos:", productos.shape)\nprint("clientas: ", clientas.shape)\nprint("ventas:   ", ventas.shape)'}
+ ],
+ quiz:[
+  {p:'¿Qué devuelve <code class="en-linea">productos.shape</code>?',
+   ops:['El nombre de la tabla','Una tupla con (filas, columnas)','La primera fila','El tipo de cada columna'],ok:1,
+   exp:'shape siempre devuelve una tupla con dos números: cuántas filas y cuántas columnas tiene el DataFrame.'},
+  {p:'¿Qué tipo de dato muestra <code class="en-linea">.dtypes</code> para una columna de texto?',
+   ops:['str','text','object','string'],ok:2,
+   exp:'pandas llama "object" al tipo texto. Es confuso al principio pero te acostumbras rápido.'},
+  {p:'¿Para qué sirve <code class="en-linea">.head(3)</code>?',
+   ops:['Muestra las 3 columnas más importantes','Muestra las primeras 3 filas','Muestra las últimas 3 filas','Borra las primeras 3 filas'],ok:1,
+   exp:'head muestra las primeras filas. tail muestra las últimas. Ninguno de los dos modifica la tabla.'}
+ ],
+ ejercicios:[
+  {id:'p2m1e1',consigna:'Muestra las dimensiones (shape) de la tabla clientas. Debe salir: (8, 5)',
+   pista:'Escribe print(clientas.shape). No necesitas import porque pandas ya viene cargado.',
+   sintaxis:'print(tabla.shape)',
+   solucion:'print(clientas.shape)',inicial:''},
+  {id:'p2m1e2',consigna:'Muestra las primeras 4 filas de la tabla ventas.',
+   pista:'Usa .head() con el número 4 como argumento.',
+   sintaxis:'print(tabla.head(n))',
+   solucion:'print(ventas.head(4))',inicial:''},
+  {id:'p2m1e3',consigna:'Muestra los nombres de las columnas de ventas como una lista de Python.',
+   pista:'Envuelve .columns con list() para que salga como una lista normal.',
+   sintaxis:'print(list(tabla.columns))',
+   solucion:'print(list(ventas.columns))',inicial:''}
+ ]
+},
+{
+ id:'m2', nivel:'Tu primera tabla', titulo:'Seleccionar columnas',
+ meta:'Una tabla tiene muchas columnas, pero casi nunca necesitas todas. Aquí aprendes a quedarte solo con las que importan.',
+ bloques:[
+  {t:'p',html:'Seleccionar columnas es lo primero que haces después de conocer tus datos. Hay dos formas, y la diferencia importa.'},
+  {t:'h',txt:'Una sola columna: una Series'},
+  {t:'p',html:'Con un solo par de corchetes y el nombre de la columna sacas esa columna. Lo que te devuelve pandas se llama <b>Series</b>: es como una lista con nombre.'},
+  {t:'codigo',titulo:'Sacar una columna',ejecutable:true,py:'nombres = productos["nombre"]\nprint(nombres)\nprint()\nprint(type(nombres))'},
+  {t:'p',html:'Fíjate en que a la izquierda sigue el índice (0, 1, 2…) y abajo dice <code class="en-linea">Name: nombre</code>. Es una Series, no un DataFrame. Es como una columna suelta.'},
+  {t:'h',txt:'Varias columnas: un DataFrame nuevo'},
+  {t:'p',html:'Si quieres más de una columna, pasas una <b>lista de nombres</b> dentro de los corchetes. Ojo: son dos pares de corchetes, uno de pandas y otro de la lista.'},
+  {t:'codigo',titulo:'Dos columnas',ejecutable:true,py:'mini = productos[["nombre", "precio"]]\nprint(mini)'},
+  {t:'nota',estilo:'rosa',html:'<b>El error más común aquí:</b> escribir <code class="en-linea">productos["nombre", "precio"]</code> con un solo par de corchetes. Eso da <b>KeyError</b> porque pandas busca una columna que se llame literalmente "nombre, precio". Siempre son <b>doble corchete</b> para varias columnas.'},
+  {t:'h',txt:'Truco: .value_counts()'},
+  {t:'p',html:'Cuando una columna tiene categorías que se repiten, <code class="en-linea">.value_counts()</code> te cuenta cuántas veces aparece cada una. Es como un groupby instantáneo.'},
+  {t:'codigo',titulo:'Contar categorías',ejecutable:true,py:'print(productos["categoria"].value_counts())'},
+  {t:'p',html:'Te dice que hay 3 de limpieza, 2 de serum, 2 de crema, 1 de protección, 1 de mascarilla y 1 de aceite. Eso que acabas de hacer en una línea te hubiera costado 8 líneas con un diccionario acumulador en la Parte 1.'},
+  {t:'codigo',titulo:'value_counts con clientas',ejecutable:true,py:'print(clientas["ciudad"].value_counts())\nprint()\nprint(clientas["membresia"].value_counts())'}
+ ],
+ quiz:[
+  {p:'¿Qué devuelve <code class="en-linea">productos["precio"]</code>?',
+   ops:['Un número','Un DataFrame','Una Series','Una lista'],ok:2,
+   exp:'Una sola columna siempre es una Series. Si quieres un DataFrame de una columna, usa doble corchete: productos[["precio"]].'},
+  {p:'¿Cuál es correcta para sacar nombre y precio juntas?',
+   ops:['productos["nombre", "precio"]','productos[["nombre", "precio"]]','productos.nombre.precio','productos[0:2]'],ok:1,
+   exp:'Doble corchete: el de afuera es de pandas y el de adentro es la lista de columnas que quieres.'},
+  {p:'¿Qué hace <code class="en-linea">.value_counts()</code>?',
+   ops:['Cuenta cuántas columnas tiene','Cuenta cuántas veces aparece cada valor único','Suma todos los valores','Ordena de mayor a menor'],ok:1,
+   exp:'Cuenta las repeticiones de cada valor en esa columna. Muy útil para columnas con categorías.'}
+ ],
+ ejercicios:[
+  {id:'p2m2e1',consigna:'Muestra solo la columna "nombre" de la tabla clientas.',
+   pista:'Un solo par de corchetes con el nombre de la columna entre comillas.',
+   sintaxis:'print(tabla["columna"])',
+   solucion:'print(clientas["nombre"])',inicial:''},
+  {id:'p2m2e2',consigna:'Muestra un DataFrame con solo las columnas "venta_id" y "total" de la tabla ventas.',
+   pista:'Doble corchete con una lista de los nombres de las columnas.',
+   sintaxis:'print(tabla[["col1", "col2"]])',
+   solucion:'print(ventas[["venta_id", "total"]])',
+   trampa:{solucion:'print(ventas["venta_id", "total"])',mensaje:'Usaste un solo par de corchetes. Para varias columnas necesitas doble corchete: ventas[["venta_id", "total"]].'}},
+  {id:'p2m2e3',consigna:'¿Cuántas ventas hizo cada clienta_id? Usa value_counts sobre la columna clienta_id de ventas.',
+   pista:'Selecciona la columna y llama .value_counts() sobre ella.',
+   sintaxis:'print(tabla["columna"].value_counts())',
+   solucion:'print(ventas["clienta_id"].value_counts())',inicial:''}
+ ]
+},
+{
+ id:'m3', nivel:'Seleccionar y filtrar', titulo:'Filtrar filas con condiciones',
+ meta:'Aquí está el superpoder de pandas: quedarte solo con las filas que cumplen lo que tú dices, en una sola línea.',
+ bloques:[
+  {t:'p',html:'En la Parte 1 filtrabas con una comprensión: <code class="en-linea">[p for p in productos if p["precio"] > 80]</code>. En pandas se hace distinto y mucho más corto.'},
+  {t:'h',txt:'Paso 1: la máscara booleana'},
+  {t:'p',html:'Cuando comparas una columna entera con un valor, pandas devuelve una <b>Series de True/False</b>, una por cada fila. Se llama <b>máscara</b> porque sirve para tapar las filas que no quieres.'},
+  {t:'codigo',titulo:'La máscara',ejecutable:true,py:'mascara = productos["precio"] > 80\nprint(mascara)'},
+  {t:'p',html:'Las filas que dicen True son las que cumplen la condición. Las que dicen False, no. Ahora viene la magia.'},
+  {t:'h',txt:'Paso 2: usar la máscara para filtrar'},
+  {t:'p',html:'Metes la máscara dentro de los corchetes del DataFrame y te quedas solo con las filas donde la máscara dice True.'},
+  {t:'codigo',titulo:'Filtrar en una línea',ejecutable:true,py:'caros = productos[productos["precio"] > 80]\nprint(caros)'},
+  {t:'nota',estilo:'rosa',html:'Lee esa línea así: "del DataFrame productos, dame las filas donde el precio es mayor a 80". Es la frase que más vas a escribir en toda tu carrera de datos.'},
+  {t:'h',txt:'Combinar condiciones'},
+  {t:'p',html:'Puedes pedir que se cumplan dos cosas a la vez con <code class="en-linea">&</code> (y) o una u otra con <code class="en-linea">|</code> (o). <b>Cada condición va entre paréntesis.</b>'},
+  {t:'codigo',titulo:'Dos condiciones',ejecutable:true,py:'# Productos caros Y con poco stock\nresultado = productos[(productos["precio"] > 80) & (productos["stock"] < 20)]\nprint(resultado[["nombre", "precio", "stock"]])'},
+  {t:'codigo',titulo:'Una u otra',ejecutable:true,py:'# Productos de serum O de crema\nresultado = productos[(productos["categoria"] == "serum") | (productos["categoria"] == "crema")]\nprint(resultado[["nombre", "categoria", "precio"]])'},
+  {t:'nota',html:'<b>Ojo:</b> en pandas se usa <code class="en-linea">&</code> y <code class="en-linea">|</code>, no <code class="en-linea">and</code> y <code class="en-linea">or</code> como en Python normal. Y los paréntesis alrededor de cada condición son <b>obligatorios</b>, no opcionales. Sin ellos te da un error confuso.'},
+  {t:'h',txt:'Atajo: .query()'},
+  {t:'p',html:'Si la sintaxis de las máscaras te parece larga, <code class="en-linea">.query()</code> te deja escribir la condición como texto, más parecido al español:'},
+  {t:'codigo',titulo:'query es más legible',ejecutable:true,py:'resultado = productos.query("precio > 80 and stock < 20")\nprint(resultado[["nombre", "precio", "stock"]])'},
+  {t:'p',html:'Dentro de <code class="en-linea">.query()</code> sí se escribe <code class="en-linea">and</code> y <code class="en-linea">or</code> normales. Muchas personas lo prefieren porque se lee más natural.'},
+  {t:'h',txt:'Buscar texto: .isin() y .str.contains()'},
+  {t:'codigo',titulo:'Buscar en una lista de valores',ejecutable:true,py:'# Productos de serum o crema, sin escribir dos condiciones\nresultado = productos[productos["categoria"].isin(["serum", "crema"])]\nprint(resultado[["nombre", "categoria"]])'},
+  {t:'codigo',titulo:'Buscar una palabra dentro del texto',ejecutable:true,py:'# Productos que tengan "Serum" en el nombre\nresultado = productos[productos["nombre"].str.contains("Serum")]\nprint(resultado[["nombre", "precio"]])'}
+ ],
+ quiz:[
+  {p:'¿Qué devuelve <code class="en-linea">productos["precio"] > 80</code>?',
+   ops:['Un número','Un DataFrame filtrado','Una Series de True/False','Un error'],ok:2,
+   exp:'Devuelve una máscara booleana: True donde se cumple la condición, False donde no.'},
+  {p:'Para combinar dos condiciones en pandas, ¿qué se usa?',
+   ops:['and / or','& / |','&& / ||','+ / -'],ok:1,
+   exp:'En pandas se usan & (y) y | (o), no las palabras and y or. Y cada condición va entre paréntesis.'},
+  {p:'<code class="en-linea">productos.query("precio > 80")</code> es equivalente a:',
+   ops:['productos[productos["precio"] > 80]','productos.filter(precio > 80)','productos[80:]','productos.loc[80]'],ok:0,
+   exp:'.query() es un atajo que hace exactamente lo mismo que la máscara booleana, pero con una sintaxis más legible.'}
+ ],
+ ejercicios:[
+  {id:'p2m3e1',consigna:'Muestra las clientas que tienen membresía "glow". Solo las columnas nombre y ciudad.',
+   pista:'Filtra con la máscara sobre la columna membresia, después selecciona las columnas con doble corchete.',
+   sintaxis:'resultado = tabla[tabla["col"] == "valor"]\nprint(resultado[["col1", "col2"]])',
+   solucion:'resultado = clientas[clientas["membresia"] == "glow"]\nprint(resultado[["nombre", "ciudad"]])',inicial:''},
+  {id:'p2m3e2',consigna:'Muestra las ventas cuyo total sea mayor o igual a 120. Todas las columnas.',
+   pista:'La condición es >= 120.',
+   sintaxis:'print(tabla[tabla["col"] >= valor])',
+   solucion:'print(ventas[ventas["total"] >= 120])',inicial:''},
+  {id:'p2m3e3',consigna:'Muestra los productos que sean de categoría "limpieza" Y tengan un precio menor a 50. Columnas nombre y precio.',
+   pista:'Dos condiciones unidas con &. Cada una entre paréntesis.',
+   sintaxis:'resultado = tabla[(condicion1) & (condicion2)]',
+   solucion:'resultado = productos[(productos["categoria"] == "limpieza") & (productos["precio"] < 50)]\nprint(resultado[["nombre", "precio"]])',inicial:''}
+ ]
+},
+{
+ id:'m4', nivel:'Seleccionar y filtrar', titulo:'Seleccionar filas por posición',
+ meta:'A veces necesitas la fila 3, o las primeras 5, o la última. iloc y loc te llevan directo.',
+ bloques:[
+  {t:'p',html:'Ya sabes filtrar por condición. Pero a veces simplemente quieres "la fila 3" o "las filas de la 2 a la 5". Para eso están <code class="en-linea">.iloc[]</code> y <code class="en-linea">.loc[]</code>.'},
+  {t:'h',txt:'iloc: por posición (como las listas)'},
+  {t:'p',html:'<code class="en-linea">.iloc[]</code> funciona igual que las posiciones de una lista: empieza en 0 y el final no se incluye.'},
+  {t:'codigo',titulo:'iloc básico',ejecutable:true,py:'print(productos.iloc[0])      # primera fila\nprint()\nprint(productos.iloc[2:5])    # filas 2, 3 y 4\nprint()\nprint(productos.iloc[-1])     # ultima fila'},
+  {t:'p',html:'Cuando pides una sola fila, te devuelve una Series (una fila volteada). Cuando pides un rango, te devuelve un DataFrame.'},
+  {t:'h',txt:'iloc con filas Y columnas'},
+  {t:'p',html:'Puedes pedir filas y columnas a la vez separándolas con coma: <code class="en-linea">.iloc[filas, columnas]</code>.'},
+  {t:'codigo',titulo:'Filas y columnas por posición',ejecutable:true,py:'# Filas 0 a 2, columnas 1 y 3 (nombre y precio)\nprint(productos.iloc[0:3, [1, 3]])'},
+  {t:'h',txt:'loc: por nombre'},
+  {t:'p',html:'<code class="en-linea">.loc[]</code> usa los nombres del índice y de las columnas. La diferencia importante: en loc, <b>el final sí se incluye</b>.'},
+  {t:'codigo',titulo:'loc con nombres de columna',ejecutable:true,py:'# Filas 0 a 2 (incluida la 2), columnas nombre a precio (incluida precio)\nprint(productos.loc[0:2, "nombre":"precio"])'},
+  {t:'nota',html:'<b>La regla para no confundirlos:</b> <code class="en-linea">iloc</code> = <b>i</b>nteger location (posición numérica, como listas). <code class="en-linea">loc</code> = <b>l</b>abel location (por nombre/etiqueta). En loc el final se incluye; en iloc no.'},
+  {t:'h',txt:'Cambiar un valor'},
+  {t:'p',html:'Con loc puedes cambiar valores directamente:'},
+  {t:'codigo',titulo:'Editar con loc',ejecutable:true,py:'copia = productos.copy()\ncopia.loc[0, "precio"] = 99.0\nprint(copia.head(3)[["nombre", "precio"]])'}
+ ],
+ quiz:[
+  {p:'<code class="en-linea">productos.iloc[2:5]</code> devuelve…',
+   ops:['Las filas 2, 3, 4 y 5','Las filas 2, 3 y 4','Solo la fila 2','Las columnas 2 a 5'],ok:1,
+   exp:'iloc funciona como los slices de listas: el final no se incluye. Así que [2:5] da las posiciones 2, 3 y 4.'},
+  {p:'<code class="en-linea">productos.loc[2:5]</code> devuelve…',
+   ops:['Las filas 2, 3 y 4','Las filas 2, 3, 4 y 5','Solo la fila 2','Error'],ok:1,
+   exp:'En loc el final SÍ se incluye. Así que loc[2:5] da las filas con índice 2, 3, 4 y 5.'},
+  {p:'¿Cuál usas para pedir "las primeras 3 filas, columnas nombre y precio"?',
+   ops:['productos.iloc[0:3, ["nombre","precio"]]','productos.loc[0:2, "nombre":"precio"]','productos[0:3]["nombre","precio"]','Las dos primeras funcionan'],ok:1,
+   exp:'loc[0:2, "nombre":"precio"] te da las filas 0,1,2 (incluido 2) y las columnas desde nombre hasta precio (incluida). iloc no acepta nombres de columna.'}
+ ],
+ ejercicios:[
+  {id:'p2m4e1',consigna:'Muestra la última fila de la tabla ventas usando iloc.',
+   pista:'La posición -1 siempre es la última.',
+   sintaxis:'print(tabla.iloc[-1])',
+   solucion:'print(ventas.iloc[-1])',inicial:''},
+  {id:'p2m4e2',consigna:'Usando loc, muestra las filas 0 a 4 de productos, pero solo las columnas nombre y stock.',
+   pista:'Con loc, el final se incluye. Para columnas no contiguas, pasa una lista.',
+   sintaxis:'print(tabla.loc[0:4, ["col1", "col2"]])',
+   solucion:'print(productos.loc[0:4, ["nombre", "stock"]])',inicial:''}
+ ]
+},
+{
+ id:'m5', nivel:'Seleccionar y filtrar', titulo:'Ordenar y encontrar extremos',
+ meta:'Ordenar de mayor a menor, encontrar el top 3, y el ranking completo. Todo sin bucles.',
+ bloques:[
+  {t:'p',html:'Ordenar era una de las cosas más engorrosas con listas (¿te acuerdas del <code class="en-linea">sorted(productos, key=lambda p: p["precio"])</code>?). En pandas es una línea.'},
+  {t:'h',txt:'sort_values: ordenar por una columna'},
+  {t:'codigo',titulo:'De menor a mayor',ejecutable:true,py:'ordenado = productos.sort_values("precio")\nprint(ordenado[["nombre", "precio"]])'},
+  {t:'codigo',titulo:'De mayor a menor',ejecutable:true,py:'ordenado = productos.sort_values("precio", ascending=False)\nprint(ordenado[["nombre", "precio"]])'},
+  {t:'p',html:'<code class="en-linea">ascending=False</code> invierte el orden. Es el parámetro que más vas a usar con sort_values.'},
+  {t:'h',txt:'Ordenar por varias columnas'},
+  {t:'codigo',titulo:'Primero por categoría, después por precio',ejecutable:true,py:'ordenado = productos.sort_values(["categoria", "precio"], ascending=[True, False])\nprint(ordenado[["nombre", "categoria", "precio"]])'},
+  {t:'p',html:'Primero agrupa por categoría (alfabéticamente) y dentro de cada categoría ordena de precio mayor a menor.'},
+  {t:'h',txt:'Los extremos: nlargest y nsmallest'},
+  {t:'p',html:'Cuando solo quieres el top N, no hace falta ordenar todo:'},
+  {t:'codigo',titulo:'Los 3 más caros',ejecutable:true,py:'print(productos.nlargest(3, "precio")[["nombre", "precio"]])'},
+  {t:'codigo',titulo:'Los 3 más baratos',ejecutable:true,py:'print(productos.nsmallest(3, "precio")[["nombre", "precio"]])'},
+  {t:'nota',estilo:'rosa',html:'<code class="en-linea">.nlargest(3, "precio")</code> se lee: "los 3 más grandes según la columna precio". Es más expresivo que ordenar y cortar con head(3), y además es más rápido cuando la tabla tiene muchos datos.'},
+  {t:'h',txt:'El índice después de ordenar'},
+  {t:'p',html:'Fíjate en que después de ordenar, los números del índice quedan desordenados (5, 9, 7…). Si eso te molesta, usa <code class="en-linea">.reset_index(drop=True)</code> para renumerarlos.'},
+  {t:'codigo',titulo:'Renumerar el índice',ejecutable:true,py:'top3 = productos.nlargest(3, "precio")[["nombre", "precio"]]\nprint(top3.reset_index(drop=True))'}
+ ],
+ quiz:[
+  {p:'¿Qué hace <code class="en-linea">ascending=False</code> en sort_values?',
+   ops:['Ordena de menor a mayor','Ordena de mayor a menor','Invierte las columnas','Ordena por índice'],ok:1,
+   exp:'ascending significa "ascendente" (de menor a mayor). False lo invierte: de mayor a menor.'},
+  {p:'¿Cuál te da los 5 productos con más stock?',
+   ops:['productos.sort_values("stock").head(5)','productos.nlargest(5, "stock")','productos.nsmallest(5, "stock")','productos.head(5).sort_values("stock")'],ok:1,
+   exp:'nlargest te da directamente los N más grandes de una columna. sort_values + head también funciona, pero necesitas ascending=False.'}
+ ],
+ ejercicios:[
+  {id:'p2m5e1',consigna:'Muestra todas las ventas ordenadas por total de mayor a menor. Solo las columnas venta_id y total.',
+   pista:'sort_values con ascending=False, y después selecciona las columnas.',
+   sintaxis:'print(tabla.sort_values("col", ascending=False)[["col1", "col2"]])',
+   solucion:'print(ventas.sort_values("total", ascending=False)[["venta_id", "total"]])',inicial:''},
+  {id:'p2m5e2',consigna:'¿Cuáles son las 3 clientas con más compras? Muestra nombre y compras.',
+   pista:'nlargest con la columna compras.',
+   sintaxis:'print(tabla.nlargest(n, "col")[["col1", "col2"]])',
+   solucion:'print(clientas.nlargest(3, "compras")[["nombre", "compras"]])',inicial:''}
+ ]
+},
+{
+ id:'m6', nivel:'Transformar datos', titulo:'Crear columnas nuevas',
+ meta:'Sumar el IGV, calcular un descuento, poner una etiqueta. Aquí aprendes a agregar información a tu tabla.',
+ bloques:[
+  {t:'p',html:'Un DataFrame no es de solo lectura. Puedes crear columnas nuevas calculadas a partir de las que ya tienes, igual que añadir una columna en Excel con una fórmula.'},
+  {t:'h',txt:'Operaciones entre columnas'},
+  {t:'codigo',titulo:'Precio con IGV',ejecutable:true,py:'copia = productos.copy()\ncopia["precio_igv"] = copia["precio"] * 1.18\nprint(copia[["nombre", "precio", "precio_igv"]].head())'},
+  {t:'p',html:'Esa multiplicación se aplica a <b>toda la columna de golpe</b>. No necesitas un bucle. Es una de las razones por las que pandas es tan rápido.'},
+  {t:'nota',html:'<b>¿Por qué .copy()?</b> Para no modificar el DataFrame original. Si haces <code class="en-linea">productos["precio_igv"] = ...</code> directamente, cambias productos para siempre (en esta sesión). Con .copy() trabajas sobre una copia y el original queda intacto.'},
+  {t:'h',txt:'Valor del inventario'},
+  {t:'codigo',titulo:'Multiplicar dos columnas',ejecutable:true,py:'copia = productos.copy()\ncopia["valor_inventario"] = copia["precio"] * copia["stock"]\nprint(copia[["nombre", "precio", "stock", "valor_inventario"]])'},
+  {t:'h',txt:'Columnas condicionales con np.where'},
+  {t:'p',html:'A veces quieres poner una etiqueta según una condición: "agotado" si stock es 0, "disponible" si no. <code class="en-linea">np.where</code> hace exactamente eso.'},
+  {t:'codigo',titulo:'Etiquetar con np.where',ejecutable:true,py:'copia = productos.copy()\ncopia["estado"] = np.where(copia["stock"] == 0, "agotado", "disponible")\nprint(copia[["nombre", "stock", "estado"]])'},
+  {t:'p',html:'<code class="en-linea">np.where(condición, valor_si_true, valor_si_false)</code>. Es el if-else de pandas, pero aplicado a toda la columna de una vez.'},
+  {t:'h',txt:'apply: cuando necesitas algo más complejo'},
+  {t:'p',html:'Si la lógica tiene más de dos opciones, usa <code class="en-linea">.apply()</code> con una función (o un lambda):'},
+  {t:'codigo',titulo:'Tres niveles de stock',ejecutable:true,py:'def nivel_stock(s):\n    if s == 0:\n        return "agotado"\n    elif s < 20:\n        return "bajo"\n    else:\n        return "ok"\n\ncopia = productos.copy()\ncopia["nivel"] = copia["stock"].apply(nivel_stock)\nprint(copia[["nombre", "stock", "nivel"]])'},
+  {t:'nota',estilo:'rosa',html:'<b>apply recorre fila por fila</b> internamente, así que es más lento que las operaciones con columnas enteras. Úsalo solo cuando np.where o las operaciones vectoriales no alcanzan. Para dos opciones, np.where es más rápido y más claro.'},
+  {t:'h',txt:'Redondear una columna'},
+  {t:'codigo',titulo:'round en pandas',ejecutable:true,py:'copia = productos.copy()\ncopia["precio_igv"] = (copia["precio"] * 1.18).round(2)\nprint(copia[["nombre", "precio", "precio_igv"]].head())'},
+  {t:'p',html:'<code class="en-linea">.round(2)</code> redondea toda la columna a 2 decimales. Es el equivalente de <code class="en-linea">round(x, 2)</code> pero para miles de filas a la vez.'}
+ ],
+ quiz:[
+  {p:'¿Qué hace <code class="en-linea">df["nueva"] = df["precio"] * 1.18</code>?',
+   ops:['Crea una columna nueva con el precio más IGV','Reemplaza la columna precio','Da error porque la columna no existe','Multiplica solo el primer valor'],ok:0,
+   exp:'Si la columna no existe, pandas la crea. Si ya existe, la reemplaza. La operación se aplica a toda la columna de golpe.'},
+  {p:'¿Cuándo usarías .apply() en vez de una operación con columnas?',
+   ops:['Siempre, es más seguro','Cuando la lógica tiene más de dos caminos','Nunca, es muy lento','Para operaciones matemáticas simples'],ok:1,
+   exp:'apply es para lógica compleja (if/elif/else). Para dos opciones usa np.where, y para cuentas simples usa operaciones directas entre columnas.'}
+ ],
+ ejercicios:[
+  {id:'p2m6e1',consigna:'Crea una copia de productos, agrégale una columna "precio_desc" con un 15% de descuento (multiplica por 0.85), y muestra nombre, precio y precio_desc.',
+   pista:'Primero .copy(), después la operación, después selecciona y muestra.',
+   sintaxis:'copia = tabla.copy()\ncopia["nueva"] = copia["col"] * factor\nprint(copia[["col1", "col2", "nueva"]])',
+   solucion:'copia = productos.copy()\ncopia["precio_desc"] = copia["precio"] * 0.85\nprint(copia[["nombre", "precio", "precio_desc"]])',inicial:''},
+  {id:'p2m6e2',consigna:'Crea una copia de clientas y agrégale una columna "activa" que diga True si compras > 0, y False si compras == 0. Muestra nombre, compras y activa.',
+   pista:'Puedes usar np.where o simplemente la comparación directa (que ya devuelve True/False).',
+   sintaxis:'copia["activa"] = copia["compras"] > 0',
+   solucion:'copia = clientas.copy()\ncopia["activa"] = copia["compras"] > 0\nprint(copia[["nombre", "compras", "activa"]])',inicial:''}
+ ]
+},
+{
+ id:'m7', nivel:'Transformar datos', titulo:'Estadísticas rápidas',
+ meta:'describe, mean, sum, median… las cuentas que antes necesitaban un bucle ahora se hacen en una palabra.',
+ bloques:[
+  {t:'p',html:'Una de las primeras cosas que haces con un DataFrame es sacar las estadísticas básicas. pandas tiene un método para cada una, y todos se aplican a la columna entera sin escribir ningún bucle.'},
+  {t:'h',txt:'describe: el resumen de todo'},
+  {t:'codigo',titulo:'Un vistazo rápido',ejecutable:true,py:'print(productos[["precio", "stock"]].describe())'},
+  {t:'p',html:'Con una sola línea tienes: cuántos hay (count), el promedio (mean), la desviación estándar (std), el mínimo, los cuartiles y el máximo. Es lo primero que corres en cualquier análisis.'},
+  {t:'h',txt:'Las estadísticas una por una'},
+  {t:'codigo',titulo:'Cada método por separado',ejecutable:true,py:'col = productos["precio"]\n\nprint(f"Suma:     {col.sum()}")\nprint(f"Promedio: {col.mean():.2f}")\nprint(f"Mediana:  {col.median()}")\nprint(f"Minimo:   {col.min()}")\nprint(f"Maximo:   {col.max()}")\nprint(f"Desv std: {col.std():.2f}")\nprint(f"Cuantos:  {col.count()}")'},
+  {t:'nota',html:'<b>Mediana vs promedio:</b> la mediana es el valor del medio cuando los datos están ordenados. El promedio puede distorsionarse con valores extremos (un producto carísimo), la mediana no. En Data Science casi siempre miras las dos.'},
+  {t:'h',txt:'Estadísticas sobre todo el DataFrame'},
+  {t:'codigo',titulo:'sum y mean de todas las columnas numéricas',ejecutable:true,py:'print(productos[["precio", "stock"]].sum())\nprint()\nprint(productos[["precio", "stock"]].mean())'},
+  {t:'p',html:'Cuando aplicas .sum() o .mean() a un DataFrame (no a una sola columna), te da el resultado por cada columna numérica.'},
+  {t:'h',txt:'Contar valores únicos'},
+  {t:'codigo',titulo:'nunique',ejecutable:true,py:'print(f"Categorias distintas: {productos[\'categoria\'].nunique()}")\nprint(f"Ciudades distintas:   {clientas[\'ciudad\'].nunique()}")\nprint()\nprint("Categorias:", list(productos["categoria"].unique()))'},
+  {t:'p',html:'<code class="en-linea">.nunique()</code> cuenta cuántos valores distintos hay. <code class="en-linea">.unique()</code> te dice cuáles son.'}
+ ],
+ quiz:[
+  {p:'¿Qué te da <code class="en-linea">.describe()</code>?',
+   ops:['Solo el promedio','count, mean, std, min, 25%, 50%, 75%, max','Los nombres de las columnas','Un histograma'],ok:1,
+   exp:'describe es el resumen estadístico completo. Te da las 8 estadísticas más importantes de cada columna numérica.'},
+  {p:'¿Cuál es la diferencia entre .mean() y .median()?',
+   ops:['No hay diferencia','mean es el promedio; median es el valor del medio','mean suma; median resta','median solo funciona con texto'],ok:1,
+   exp:'El promedio (mean) se distorsiona con valores extremos. La mediana es más resistente: es el valor que queda justo en el centro.'}
+ ],
+ ejercicios:[
+  {id:'p2m7e1',consigna:'Muestra el describe() de las columnas "cantidad" y "total" de la tabla ventas.',
+   pista:'Selecciona las dos columnas con doble corchete y aplica .describe().',
+   sintaxis:'print(tabla[["col1", "col2"]].describe())',
+   solucion:'print(ventas[["cantidad", "total"]].describe())',inicial:''},
+  {id:'p2m7e2',consigna:'¿Cuál es el total de todas las ventas (la suma de la columna total)? Muéstralo así: Total vendido: 2069.5',
+   pista:'Aplica .sum() a la columna total y muéstralo con un f-string.',
+   sintaxis:'print(f"Total vendido: {tabla[\'col\'].sum()}")',
+   solucion:'print(f"Total vendido: {ventas[\'total\'].sum()}")',inicial:''}
+ ]
+},
+{
+ id:'m8', nivel:'Transformar datos', titulo:'Agrupar datos con groupby',
+ meta:'groupby es EL superpoder de pandas. Agrupa filas por categoría y calcula lo que quieras para cada grupo.',
+ bloques:[
+  {t:'p',html:'En la Parte 1, para contar clientas por ciudad necesitabas un diccionario acumulador con un bucle de 8 líneas. Con <code class="en-linea">.groupby()</code>, una línea:'},
+  {t:'codigo',titulo:'Contar por grupo',ejecutable:true,py:'print(clientas.groupby("ciudad").size())'},
+  {t:'p',html:'Eso dice: "agrupa las filas por ciudad y dime cuántas hay en cada grupo". Ahora veamos la forma general.'},
+  {t:'h',txt:'La fórmula de groupby'},
+  {t:'p',html:'<code class="en-linea">df.groupby("columna_grupo")["columna_numero"].operación()</code>. Suena largo, pero leído en español es: "agrupa por X, toma la columna Y, y calcula Z".'},
+  {t:'codigo',titulo:'Precio promedio por categoría',ejecutable:true,py:'print(productos.groupby("categoria")["precio"].mean())'},
+  {t:'codigo',titulo:'Venta total por clienta',ejecutable:true,py:'print(ventas.groupby("clienta_id")["total"].sum())'},
+  {t:'h',txt:'Varias estadísticas a la vez con .agg()'},
+  {t:'p',html:'Si quieres más de una estadística, usa <code class="en-linea">.agg()</code>:'},
+  {t:'codigo',titulo:'agg con varias funciones',ejecutable:true,py:'resumen = productos.groupby("categoria")["precio"].agg(["mean", "min", "max", "count"])\nprint(resumen)'},
+  {t:'p',html:'Ahora tienes el promedio, mínimo, máximo y cuántos hay, todo en una tabla, por cada categoría.'},
+  {t:'h',txt:'Agrupar por varias columnas'},
+  {t:'codigo',titulo:'Ciudad y membresía',ejecutable:true,py:'resumen = clientas.groupby(["ciudad", "membresia"]).size().reset_index(name="cuantas")\nprint(resumen)'},
+  {t:'p',html:'Cuando agrupas por dos columnas, cada combinación única es un grupo. <code class="en-linea">.reset_index()</code> convierte el resultado en un DataFrame normal.'},
+  {t:'nota',estilo:'rosa',html:'<b>groupby es el equivalente exacto del GROUP BY de SQL.</b> Si ya aprendiste SQL en la guía anterior, el concepto es el mismo: agrupar filas que comparten un valor y calcular algo sobre cada grupo. La diferencia es que aquí lo escribes en Python.'},
+  {t:'h',txt:'Transformar después de agrupar'},
+  {t:'p',html:'A veces quieres agregar una columna con la estadística del grupo pero sin perder las filas originales. Para eso se usa <code class="en-linea">.transform()</code>:'},
+  {t:'codigo',titulo:'Promedio del grupo en cada fila',ejecutable:true,py:'copia = productos.copy()\ncopia["precio_promedio_cat"] = copia.groupby("categoria")["precio"].transform("mean")\nprint(copia[["nombre", "categoria", "precio", "precio_promedio_cat"]])'}
+ ],
+ quiz:[
+  {p:'<code class="en-linea">df.groupby("categoria")["precio"].mean()</code> se lee como…',
+   ops:['"Dame el precio de la categoría"','"Agrupa por categoría, toma la columna precio y calcula el promedio"','"Calcula el promedio de todo"','"Filtra las categorías con precio medio"'],ok:1,
+   exp:'Esa es la lectura natural de groupby: agrupar → elegir columna → calcular.'},
+  {p:'¿Qué hace .agg(["mean", "count"])?',
+   ops:['Calcula el promedio y el conteo a la vez','Filtra por promedio','Agrupa dos veces','Da error'],ok:0,
+   exp:'agg permite calcular varias funciones sobre el mismo grupo en una sola llamada.'}
+ ],
+ ejercicios:[
+  {id:'p2m8e1',consigna:'¿Cuántas ventas hizo cada clienta_id? Usa groupby y size. Muestra el resultado.',
+   pista:'groupby sobre clienta_id, después .size().',
+   sintaxis:'print(tabla.groupby("col").size())',
+   solucion:'print(ventas.groupby("clienta_id").size())',inicial:''},
+  {id:'p2m8e2',consigna:'¿Cuál es el total vendido (suma de la columna total) por cada producto_id? Muéstralo.',
+   pista:'groupby sobre producto_id, selecciona la columna total, y aplica .sum().',
+   sintaxis:'print(tabla.groupby("col")["col2"].sum())',
+   solucion:'print(ventas.groupby("producto_id")["total"].sum())',inicial:''},
+  {id:'p2m8e3',consigna:'Muestra el precio mínimo, máximo y promedio por cada categoría de productos, usando .agg().',
+   pista:'Agrupa por categoria, selecciona precio, y pasa una lista de funciones a agg.',
+   sintaxis:'print(tabla.groupby("col")["col2"].agg(["min", "max", "mean"]))',
+   solucion:'print(productos.groupby("categoria")["precio"].agg(["min", "max", "mean"]))',inicial:''}
+ ]
+},
+{
+ id:'m9', nivel:'Transformar datos', titulo:'Datos que faltan (NaN)',
+ meta:'En el mundo real los datos vienen sucios. Aquí aprendes a encontrar y manejar los huecos.',
+ bloques:[
+  {t:'p',html:'En el mundo real, las tablas están llenas de celdas vacías: una clienta que no puso su ciudad, un producto sin precio, una fecha que nadie llenó. pandas marca esos huecos como <b>NaN</b> (Not a Number), que es su forma de decir "aquí no hay nada".'},
+  {t:'h',txt:'Crear datos con huecos a propósito'},
+  {t:'codigo',titulo:'Un DataFrame con NaN',ejecutable:true,py:'datos = pd.DataFrame({\n    "nombre": ["Serum A", "Crema B", "Tonico C", "Aceite D", "Serum E"],\n    "precio": [89.0, None, 72.0, None, 79.0],\n    "stock": [40, 25, None, 10, None]\n})\nprint(datos)'},
+  {t:'p',html:'Donde dice NaN, no hay dato. Fíjate en que <code class="en-linea">None</code> en Python se convierte en <code class="en-linea">NaN</code> dentro de pandas.'},
+  {t:'h',txt:'Detectar los huecos'},
+  {t:'codigo',titulo:'isna y notna',ejecutable:true,py:'datos = pd.DataFrame({\n    "nombre": ["Serum A", "Crema B", "Tonico C", "Aceite D", "Serum E"],\n    "precio": [89.0, None, 72.0, None, 79.0],\n    "stock": [40, 25, None, 10, None]\n})\n\nprint(datos.isna())       # True donde falta dato\nprint()\nprint(datos.isna().sum()) # cuantos faltan por columna'},
+  {t:'p',html:'<code class="en-linea">.isna().sum()</code> es tu mejor amiga al empezar un análisis: te dice cuántos datos faltan en cada columna. Si una columna tiene el 80% vacío, probablemente no vale la pena usarla.'},
+  {t:'h',txt:'Eliminar filas con huecos'},
+  {t:'codigo',titulo:'dropna: quitar filas incompletas',ejecutable:true,py:'datos = pd.DataFrame({\n    "nombre": ["Serum A", "Crema B", "Tonico C", "Aceite D", "Serum E"],\n    "precio": [89.0, None, 72.0, None, 79.0],\n    "stock": [40, 25, None, 10, None]\n})\n\nprint("Antes:", len(datos), "filas")\nlimpio = datos.dropna()\nprint("Despues:", len(limpio), "filas")\nprint()\nprint(limpio)'},
+  {t:'nota',html:'<b>Cuidado:</b> <code class="en-linea">.dropna()</code> quita toda fila que tenga <b>al menos un</b> NaN. Puede borrar demasiado. Si solo quieres quitar las filas donde falta una columna en particular, usa <code class="en-linea">.dropna(subset=["precio"])</code>.'},
+  {t:'h',txt:'Rellenar los huecos'},
+  {t:'codigo',titulo:'fillna: poner un valor por defecto',ejecutable:true,py:'datos = pd.DataFrame({\n    "nombre": ["Serum A", "Crema B", "Tonico C", "Aceite D", "Serum E"],\n    "precio": [89.0, None, 72.0, None, 79.0],\n    "stock": [40, 25, None, 10, None]\n})\n\nrelleno = datos.copy()\nrelleno["precio"] = relleno["precio"].fillna(0)\nrelleno["stock"] = relleno["stock"].fillna(relleno["stock"].median())\nprint(relleno)'},
+  {t:'p',html:'Puedes rellenar con un valor fijo (0) o con una estadística del resto (la mediana, que es mejor que el promedio para esto). La decisión depende del contexto.'},
+  {t:'nota',estilo:'rosa',html:'<b>Regla general:</b> si faltan pocos datos y no son importantes, usa dropna. Si no puedes perder filas, rellena con fillna usando la mediana (para números) o el valor más frecuente (para texto). Nunca ignores los NaN: las cuentas que incluyen NaN dan NaN.'}
+ ],
+ quiz:[
+  {p:'¿Qué representa NaN en pandas?',
+   ops:['Un error','Un dato que vale cero','Un dato que falta','Un texto vacío'],ok:2,
+   exp:'NaN es la marca de "dato ausente". No es 0 ni texto vacío ni un error: es la forma de pandas de decir que ahí no hay nada.'},
+  {p:'<code class="en-linea">datos.isna().sum()</code> te dice…',
+   ops:['La suma de todos los datos','Cuántos NaN hay en cada columna','Si hay errores','El total de filas'],ok:1,
+   exp:'isna() marca cada celda como True (falta) o False (tiene dato). sum() sobre eso cuenta los True.'}
+ ],
+ ejercicios:[
+  {id:'p2m9e1',consigna:'Crea este DataFrame y muestra cuántos NaN hay en cada columna:\nnombre: ["A", "B", "C", "D"]\nprecio: [10, None, 30, None]\ncategoria: ["x", "y", None, "x"]',
+   pista:'Crea el DataFrame con pd.DataFrame, después aplica .isna().sum().',
+   sintaxis:'df = pd.DataFrame({"col": [valores]})\nprint(df.isna().sum())',
+   solucion:'df = pd.DataFrame({"nombre": ["A", "B", "C", "D"], "precio": [10, None, 30, None], "categoria": ["x", "y", None, "x"]})\nprint(df.isna().sum())',inicial:''},
+  {id:'p2m9e2',consigna:'Con el mismo DataFrame del ejercicio anterior, rellena los NaN de precio con 0 y los de categoria con "sin_categoria". Muestra el resultado.',
+   pista:'Dos líneas de fillna, una por columna. Recuerda trabajar sobre una copia o guardar el resultado.',
+   sintaxis:'df["col"] = df["col"].fillna(valor)',
+   solucion:'df = pd.DataFrame({"nombre": ["A", "B", "C", "D"], "precio": [10, None, 30, None], "categoria": ["x", "y", None, "x"]})\ndf["precio"] = df["precio"].fillna(0)\ndf["categoria"] = df["categoria"].fillna("sin_categoria")\nprint(df)',inicial:''}
+ ]
+},
+{
+ id:'m10', nivel:'Unir y analizar', titulo:'Texto en columnas',
+ meta:'Los datos reales están sucios: mayúsculas mezcladas, espacios de más, formatos distintos. Aquí limpias todo.',
+ bloques:[
+  {t:'p',html:'En la Parte 1 aprendiste <code class="en-linea">.lower()</code>, <code class="en-linea">.strip()</code> y <code class="en-linea">.replace()</code> para un solo texto. En pandas puedes hacer lo mismo sobre una columna entera con el <b>accessor .str</b>.'},
+  {t:'h',txt:'Limpiar una columna de texto'},
+  {t:'codigo',titulo:'str en acción',ejecutable:true,py:'nombres = productos["nombre"]\n\nprint(nombres.str.lower())\nprint()\nprint(nombres.str.upper())\nprint()\nprint(nombres.str.len())'},
+  {t:'p',html:'Cada método que conocías para un solo texto ahora funciona para toda la columna. Solo le agregas <code class="en-linea">.str.</code> antes del método.'},
+  {t:'h',txt:'Buscar texto dentro de la columna'},
+  {t:'codigo',titulo:'str.contains para filtrar',ejecutable:true,py:'# Productos que tengan "Serum" en el nombre\nserum = productos[productos["nombre"].str.contains("Serum")]\nprint(serum[["nombre", "precio"]])'},
+  {t:'codigo',titulo:'str.startswith y str.endswith',ejecutable:true,py:'# Categorias que empiezan con "s"\nprint(productos[productos["categoria"].str.startswith("s")][["nombre", "categoria"]])'},
+  {t:'h',txt:'Reemplazar y partir'},
+  {t:'codigo',titulo:'str.replace',ejecutable:true,py:'copia = productos.copy()\ncopia["nombre_corto"] = copia["nombre"].str.replace("Serum ", "S. ")\nprint(copia[["nombre", "nombre_corto"]].head(6))'},
+  {t:'codigo',titulo:'str.split para separar partes',ejecutable:true,py:'# Separar el nombre del producto en palabras\npalabras = productos["nombre"].str.split(" ")\nprint(palabras.head())\nprint()\n# La primera palabra de cada nombre\nprint(productos["nombre"].str.split(" ").str[0])'},
+  {t:'nota',estilo:'rosa',html:'<b>Truco profesional:</b> cuando recibes datos sucios, tu primer paso siempre es <code class="en-linea">.str.strip().str.lower()</code> sobre las columnas de texto. Eso quita espacios invisibles y unifica las mayúsculas, dos problemas que causan el 80% de los errores al filtrar.'}
+ ],
+ quiz:[
+  {p:'¿Qué hace el <code class="en-linea">.str</code> antes de un método de texto en pandas?',
+   ops:['Convierte a string','Es un accessor que permite usar métodos de texto sobre toda la columna','Da error','Solo funciona con números'],ok:1,
+   exp:'.str es el puente entre los métodos de texto de Python y una columna entera de pandas. Sin él, los métodos no funcionan sobre una Series.'},
+  {p:'¿Cuál limpia mejor una columna de texto sucio?',
+   ops:['.str.upper()','.str.strip().str.lower()','.str.replace("a", "b")','.str.len()'],ok:1,
+   exp:'strip quita espacios invisibles y lower unifica mayúsculas. Es la combinación estándar de limpieza de texto.'}
+ ],
+ ejercicios:[
+  {id:'p2m10e1',consigna:'Muestra los nombres de productos en mayúsculas.',
+   pista:'Selecciona la columna nombre, usa .str.upper().',
+   sintaxis:'print(tabla["col"].str.upper())',
+   solucion:'print(productos["nombre"].str.upper())',inicial:''},
+  {id:'p2m10e2',consigna:'Filtra las clientas cuyo nombre contenga la letra "a" (minúscula). Muestra solo la columna nombre.',
+   pista:'Primero convierte a minúsculas con .str.lower(), después busca con .str.contains("a").',
+   sintaxis:'filtro = tabla["col"].str.lower().str.contains("a")\nprint(tabla[filtro]["col"])',
+   solucion:'filtro = clientas["nombre"].str.lower().str.contains("a")\nprint(clientas[filtro]["nombre"])',inicial:''}
+ ]
+},
+{
+ id:'m11', nivel:'Unir y analizar', titulo:'Unir tablas con merge',
+ meta:'Tu base de datos tiene varias tablas. merge las junta por una columna en común, igual que un JOIN en SQL.',
+ bloques:[
+  {t:'p',html:'En la tabla <code class="en-linea">ventas</code> tienes <code class="en-linea">producto_id</code> y <code class="en-linea">clienta_id</code>, pero no el nombre del producto ni el de la clienta. Esos datos están en las otras tablas. <b>merge</b> las conecta.'},
+  {t:'h',txt:'Unir ventas con productos'},
+  {t:'codigo',titulo:'merge básico',ejecutable:true,py:'resultado = ventas.merge(productos[["producto_id", "nombre", "categoria"]], on="producto_id")\nprint(resultado[["venta_id", "nombre", "categoria", "total"]].head())'},
+  {t:'p',html:'Lee eso así: "toma ventas y pégale las columnas de productos donde el producto_id coincida". Es exactamente un <b>INNER JOIN</b> de SQL.'},
+  {t:'nota',estilo:'rosa',html:'<b>Regla importante:</b> solo selecciona de la segunda tabla las columnas que necesitas. Si traes todas, tu resultado se llena de columnas duplicadas (nombre_x, nombre_y) y se vuelve confuso.'},
+  {t:'h',txt:'Unir con clientas también'},
+  {t:'codigo',titulo:'Dos merges seguidos',ejecutable:true,py:'resultado = ventas.merge(\n    productos[["producto_id", "nombre"]].rename(columns={"nombre": "producto"}),\n    on="producto_id"\n).merge(\n    clientas[["clienta_id", "nombre"]].rename(columns={"nombre": "clienta"}),\n    on="clienta_id"\n)\nprint(resultado[["venta_id", "producto", "clienta", "total"]].head(8))'},
+  {t:'p',html:'Como las dos tablas tienen una columna que se llama "nombre", les cambio el nombre con <code class="en-linea">.rename()</code> antes de unir, para que no se pisen.'},
+  {t:'h',txt:'Los tipos de merge'},
+  {t:'tabla',cols:['Tipo','Qué hace','Equivalente SQL'],filas:[
+    ['inner (default)','Solo las filas que coinciden en ambas tablas','INNER JOIN'],
+    ['left','Todas las de la izquierda, con NaN si no hay coincidencia','LEFT JOIN'],
+    ['right','Todas las de la derecha, con NaN si no hay coincidencia','RIGHT JOIN'],
+    ['outer','Todas las de ambas tablas, con NaN donde no coincida','FULL OUTER JOIN']
+  ]},
+  {t:'codigo',titulo:'Left merge para ver clientas sin ventas',ejecutable:true,py:'todas = clientas.merge(ventas, on="clienta_id", how="left")\nsin_ventas = todas[todas["venta_id"].isna()]\nprint(sin_ventas[["nombre", "ciudad"]])'},
+  {t:'p',html:'Con <code class="en-linea">how="left"</code>, pandas mantiene todas las clientas. Las que no tienen ventas aparecen con NaN en las columnas de ventas. Así descubres quién no ha comprado.'},
+  {t:'h',txt:'concat: pegar tablas una debajo de la otra'},
+  {t:'p',html:'<code class="en-linea">pd.concat()</code> no une por una columna, sino que apila tablas. Útil cuando recibes los datos en partes (enero en un archivo, febrero en otro).'},
+  {t:'codigo',titulo:'Apilar DataFrames',ejecutable:true,py:'ene_mar = ventas[ventas["fecha"] < "2026-04-01"]\nabr_jun = ventas[(ventas["fecha"] >= "2026-04-01") & (ventas["fecha"] < "2026-07-01")]\n\ntodo = pd.concat([ene_mar, abr_jun], ignore_index=True)\nprint(f"Parte 1: {len(ene_mar)} filas")\nprint(f"Parte 2: {len(abr_jun)} filas")\nprint(f"Unidas:  {len(todo)} filas")'}
+ ],
+ quiz:[
+  {p:'<code class="en-linea">ventas.merge(productos, on="producto_id")</code> es equivalente a…',
+   ops:['SELECT * FROM ventas, productos','SELECT * FROM ventas INNER JOIN productos ON ventas.producto_id = productos.producto_id','SELECT * FROM ventas WHERE producto_id IN productos','pd.concat([ventas, productos])'],ok:1,
+   exp:'merge con on= es exactamente un INNER JOIN de SQL: une las filas donde la columna indicada coincide en ambas tablas.'},
+  {p:'¿Cuál es la diferencia entre merge y concat?',
+   ops:['Son lo mismo','merge une por una columna en común; concat apila filas una debajo de otra','merge es más lento','concat solo funciona con dos tablas'],ok:1,
+   exp:'merge junta tablas horizontalmente por una clave compartida. concat las pega verticalmente (una debajo de otra).'}
+ ],
+ ejercicios:[
+  {id:'p2m11e1',consigna:'Une ventas con productos para obtener el nombre del producto en cada venta. Muestra las columnas venta_id, nombre y total de las primeras 5 filas.',
+   pista:'merge con on="producto_id". Solo trae producto_id y nombre de productos.',
+   sintaxis:'resultado = ventas.merge(productos[["producto_id", "nombre"]], on="producto_id")',
+   solucion:'resultado = ventas.merge(productos[["producto_id", "nombre"]], on="producto_id")\nprint(resultado[["venta_id", "nombre", "total"]].head())',inicial:''},
+  {id:'p2m11e2',consigna:'Usando merge y groupby juntos, responde: ¿cuánto gastó en total cada clienta (por nombre, no por id)? Muestra el nombre de la clienta y la suma de sus totales, de mayor a menor.',
+   pista:'Primero merge ventas con clientas (trayendo nombre), después groupby nombre y sum de total, y ordena.',
+   sintaxis:'resultado = ventas.merge(clientas[["clienta_id", "nombre"]], on="clienta_id")\nresumen = resultado.groupby("nombre")["total"].sum().sort_values(ascending=False)',
+   solucion:'resultado = ventas.merge(clientas[["clienta_id", "nombre"]], on="clienta_id")\nresumen = resultado.groupby("nombre")["total"].sum().sort_values(ascending=False)\nprint(resumen)',inicial:''}
+ ]
+},
+{
+ id:'reto', nivel:'Tu primer análisis', titulo:'Análisis completo de Glow Lab',
+ meta:'La gerenta de Glow Lab te pide un reporte antes de la reunión. Tienes los tres DataFrames y todo lo que aprendiste. Demuestra lo que sabes.',
+ bloques:[
+  {t:'p',html:'Este es el momento de juntar todo. Tienes tres tablas (productos, clientas, ventas) y cinco preguntas de negocio que responder. Cada una combina lo que aprendiste en esta parte.'},
+  {t:'nota',estilo:'rosa',html:'<b>Consejo:</b> antes de escribir código, di en voz alta qué tablas necesitas, qué columnas te importan y qué operación aplica. Esa frase es el plan de cada consulta.'}
+ ],
+ quiz:[],
+ ejercicios:[
+  {id:'rp1',consigna:'1. ¿Cuáles son los 3 productos más vendidos (por cantidad total)? Une ventas con productos, agrupa por nombre del producto, suma la cantidad, y muestra los 3 más grandes con su cantidad.',
+   pista:'merge ventas con productos para tener el nombre, groupby nombre y sum de cantidad, después nlargest(3).',
+   sintaxis:'resultado = ventas.merge(productos[["producto_id", "nombre"]], on="producto_id")\ntop = resultado.groupby("nombre")["cantidad"].sum().nlargest(3)',
+   solucion:'resultado = ventas.merge(productos[["producto_id", "nombre"]], on="producto_id")\ntop = resultado.groupby("nombre")["cantidad"].sum().nlargest(3)\nprint(top)',inicial:''},
+  {id:'rp2',consigna:'2. ¿Cuánto se vendió en total por cada mes? La columna fecha ya es datetime. Crea una columna "mes" con .dt.to_period("M"), agrupa por mes y suma el total.',
+   pista:'ventas["fecha"].dt.to_period("M") te da el mes. Guárdalo en una columna nueva y agrupa.',
+   sintaxis:'copia = ventas.copy()\ncopia["mes"] = copia["fecha"].dt.to_period("M")\nprint(copia.groupby("mes")["total"].sum())',
+   solucion:'copia = ventas.copy()\ncopia["mes"] = copia["fecha"].dt.to_period("M")\nprint(copia.groupby("mes")["total"].sum())',inicial:''},
+  {id:'rp3',consigna:'3. ¿Cuál es la categoría que más vendió en dinero (suma de total)? Une ventas con productos, agrupa por categoría, suma el total y ordena de mayor a menor.',
+   pista:'merge con productos para traer la categoría, groupby categoria, sum de total, sort_values descendente.',
+   sintaxis:'resultado = ventas.merge(productos[["producto_id", "categoria"]], on="producto_id")\nresumen = resultado.groupby("categoria")["total"].sum().sort_values(ascending=False)',
+   solucion:'resultado = ventas.merge(productos[["producto_id", "categoria"]], on="producto_id")\nresumen = resultado.groupby("categoria")["total"].sum().sort_values(ascending=False)\nprint(resumen)',inicial:''},
+  {id:'rp4',consigna:'4. ¿Qué porcentaje de las clientas no tiene ni una sola venta? Usa merge con how="left" para encontrar las que no aparecen en ventas.',
+   pista:'Left merge clientas con ventas. Las que tienen venta_id NaN son las que no compraron. Cuenta y divide.',
+   sintaxis:'todas = clientas.merge(ventas, on="clienta_id", how="left")\nsin = todas[todas["venta_id"].isna()]["clienta_id"].nunique()\npct = 100 * sin / len(clientas)',
+   solucion:'todas = clientas.merge(ventas, on="clienta_id", how="left")\nsin = todas[todas["venta_id"].isna()]["clienta_id"].nunique()\npct = 100 * sin / len(clientas)\nprint(f"{pct:.1f}% de las clientas no tiene ventas")',inicial:''},
+  {id:'rp5',consigna:'5. Productos en riesgo: muestra los productos con stock menor a 15 que sí se han vendido (aparecen en ventas). Columnas: nombre, stock y total vendido.',
+   pista:'Filtra productos por stock < 15. Calcula total vendido por producto_id con groupby. Haz merge y muestra.',
+   sintaxis:'bajo_stock = productos[productos["stock"] < 15]\nvendido = ventas.groupby("producto_id")["total"].sum().reset_index(name="total_vendido")\nresultado = bajo_stock.merge(vendido, on="producto_id")',
+   solucion:'bajo_stock = productos[productos["stock"] < 15]\nvendido = ventas.groupby("producto_id")["total"].sum().reset_index(name="total_vendido")\nresultado = bajo_stock.merge(vendido, on="producto_id")\nprint(resultado[["nombre", "stock", "total_vendido"]])',inicial:''}
+ ]
+}
+];
+/* ================= utilidades ================= */
+const $ = (s,c)=> (c||document).querySelector(s);
+const crear = (tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const PALABRAS = ['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'];
+const FUNCIONES = ['print','len','range','sum','min','max','round','sorted','enumerate','type','str','int','float','bool','list','dict','set','tuple','abs','zip','map','filter','append','remove','insert','pop','keys','values','items','get','upper','lower','strip','replace','title','split','join','format','merge','groupby','sort_values','head','tail','describe','value_counts','dropna','fillna','isna','notna','apply','agg','reset_index','rename','copy','unique','nunique','nlargest','nsmallest','concat','isin','contains','startswith','endswith','to_datetime','transform','size','count','mean','median','std'];
+
+function resaltar(codigo){
+  let t = esc(codigo);
+  const guardadas = [];
+  const apartar = (envoltura) => (m) => {
+    guardadas.push('<span class="'+envoltura+'">'+m+'</span>');
+    return '\u0001' + String.fromCharCode(0xE000 + guardadas.length - 1) + '\u0001';
+  };
+  t = t.replace(/(#[^\n]*)/g, apartar('c'));
+  t = t.replace(/(f?"""[\s\S]*?"""|f?"[^"\n]*"|f?'[^'\n]*')/g, apartar('s'));
+  t = t.replace(new RegExp('\\b('+PALABRAS.join('|')+')\\b','g'), '<span class="k">$1</span>');
+  t = t.replace(new RegExp('\\b('+FUNCIONES.join('|')+')(?=\\s*\\()','g'), '<span class="f">$1</span>');
+  t = t.replace(/\b(\d+\.?\d*)\b/g, '<span class="n">$1</span>');
+  t = t.replace(/\u0001([-])\u0001/g, (m,ch)=> guardadas[ch.charCodeAt(0) - 0xE000]);
+  return t;
+}
+
+function brillitos(caja,n){
+  if(!caja) return;
+  const pos=[[6,12],[22,72],[48,8],[70,58],[88,22],[36,88],[58,34],[12,46],[80,80],[94,52]];
+  for(let i=0;i<n;i++){
+    const [x,y]=pos[i%pos.length];
+    const b=crear('span','brillo');
+    const tam=[9,12,15,8,11][i%5];
+    b.style.left=x+'%'; b.style.top=y+'%'; b.style.animationDelay=(i*0.45)+'s';
+    b.innerHTML='<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 7 4.4 10.8 12 12-7.6 1.2-11.4 5-12 12-.6-7-4.4-10.8-12-12C7.6 10.8 11.4 7 12 0z" fill="currentColor"/></svg>';
+    caja.appendChild(b);
+  }
+}
+
+/* ================= motor de Python (Pyodide + pandas) ================= */
+let pyodide = null;
+let estadoMotor = 'cargando';
+let promesaMotor = null;
+const avisosMotor = [];
+
+function alCambiarMotor(fn){
+  avisosMotor.push(fn);
+  fn(estadoMotor);
+}
+function fijarEstado(nuevo, detalle){
+  estadoMotor = nuevo;
+  const caja = $('#estadoMotor');
+  if(caja){
+    caja.classList.toggle('listo', nuevo==='listo');
+    caja.classList.toggle('falla', nuevo==='falla');
+    const giro = $('.girando', caja);
+    if(giro && nuevo!=='cargando') giro.remove();
+    const txt = $('#estadoMotorTexto');
+    if(txt){
+      if(nuevo==='listo') txt.innerHTML = '<b>Python + pandas listos.</b> Ya puedes ejecutar código en cualquier módulo.';
+      else if(nuevo==='falla') txt.innerHTML = '<b>No se pudo cargar Python.</b> ' + esc(detalle||'') + ' Revisa tu conexión y recarga la página. Mientras tanto, el curso se puede leer igual.';
+    }
+  }
+  avisosMotor.forEach(f=>{ try{ f(nuevo); }catch(e){} });
+}
+
+function cargarMotor(){
+  if(promesaMotor) return promesaMotor;
+  promesaMotor = (async ()=>{
+    if(typeof loadPyodide === 'undefined') throw new Error('No se pudo descargar Pyodide desde internet.');
+    pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/npm/pyodide@314.0.7/' });
+    await pyodide.loadPackage(['pandas']);
+    await pyodide.runPythonAsync(PREAMBULO);
+    fijarEstado('listo');
+    return pyodide;
+  })().catch(e=>{
+    fijarEstado('falla', String(e && e.message || e));
+    throw e;
+  });
+  return promesaMotor;
+}
+
+async function correrPython(codigo){
+  await cargarMotor();
+  let salida = '';
+  pyodide.setStdout({ batched: t => { salida += t + '\n'; } });
+  pyodide.setStderr({ batched: t => { salida += t + '\n'; } });
+  const espacio = pyodide.globals.get('dict')();
+  try{
+    await pyodide.runPythonAsync(PREAMBULO, { globals: espacio });
+    await pyodide.runPythonAsync(codigo, { globals: espacio });
+    return { salida: salida.replace(/\n+$/,''), error: null };
+  }catch(e){
+    return { salida: salida.replace(/\n+$/,''), error: traducirError(String(e && e.message || e)) };
+  }finally{
+    try{ espacio.destroy(); }catch(e){}
+    pyodide.setStdout({}); pyodide.setStderr({});
+  }
+}
+
+function traducirError(texto){
+  const lineas = String(texto).trim().split('\n');
+  let ultima = lineas[lineas.length-1] || texto;
+  const pistas = [
+    [/SyntaxError/,       'Error de escritura: revisa comillas, paréntesis o los dos puntos al final de la línea.'],
+    [/IndentationError/,  'Error de sangría: lo que va dentro de un if, un for o una función necesita 4 espacios al inicio.'],
+    [/NameError/,         'Usaste un nombre que no existe. Revisa que esté bien escrito y que lo hayas importado o creado antes.'],
+    [/TypeError/,         'Mezclaste tipos que no se pueden mezclar, o le pasaste los argumentos equivocados a una función.'],
+    [/IndexError/,        'Pediste una posición que no existe.'],
+    [/KeyError/,          'Esa columna o clave no existe. Revisa cómo está escrita (mayúsculas importan).'],
+    [/ZeroDivisionError/, 'Intentaste dividir entre cero.'],
+    [/ValueError/,        'El valor no sirve para esa operación.'],
+    [/AttributeError/,    'Ese objeto no tiene ese método. Revisa de qué tipo es con type().'],
+    [/MergeError/,        'El merge falló. Revisa que la columna on= exista en ambas tablas y se llame igual.'],
+  ];
+  let pista = '';
+  for(const [re, texto2] of pistas){ if(re.test(ultima)){ pista = texto2; break; } }
+  return { mensaje: ultima.trim(), pista, completo: lineas.slice(-12).join('\n') };
+}
+/* ================= progreso ================= */
+const CLAVE = 'pythonglow.progreso.pandas.v1';
+let PROGRESO = {};
+function cargarProgreso(){
+  try{ const c = localStorage.getItem(CLAVE); PROGRESO = c ? JSON.parse(c) : {}; }catch(e){ PROGRESO = {}; }
+  if(typeof PROGRESO !== 'object' || !PROGRESO) PROGRESO = {};
+}
+function guardarProgreso(){ try{ localStorage.setItem(CLAVE, JSON.stringify(PROGRESO)); }catch(e){} }
+function marcar(id){ if(!PROGRESO[id]){ PROGRESO[id]=1; guardarProgreso(); pintarProgreso(); } }
+function totalItems(){ return MODULOS.reduce((a,m)=> a + (m.ejercicios||[]).length + (m.quiz||[]).length, 0); }
+function hechosDe(m){
+  const ids = (m.ejercicios||[]).map(e=>e.id).concat((m.quiz||[]).map((q,i)=> m.id+'q'+i));
+  return ids.filter(i=>PROGRESO[i]).length;
+}
+function moduloCompleto(m){
+  const tot = (m.ejercicios||[]).length + (m.quiz||[]).length;
+  return tot>0 && hechosDe(m)===tot;
+}
+function pintarProgreso(){
+  const hechos = Object.keys(PROGRESO).length;
+  const pct = Math.min(100, Math.round(100*hechos/totalItems()));
+  $('#progresoRelleno').style.width = pct+'%';
+  $('#progresoTexto').textContent = pct+'%';
+  $('#barraProgreso').setAttribute('aria-valuenow', pct);
+  document.querySelectorAll('.chip[data-i]').forEach((ch,i)=>{
+    if(MODULOS[i]) ch.classList.toggle('hecho', moduloCompleto(MODULOS[i]));
+  });
+  const cert = $('#certificadoCaja');
+  if(cert) pintarCertificado(cert);
+}
+
+/* ================= comparar salidas ================= */
+function normalizar(texto){
+  return String(texto==null?'':texto)
+    .replace(/\r/g,'')
+    .split('\n')
+    .map(l=> l.replace(/\s+$/,''))
+    .filter((l,i,a)=> !(l==='' && i===a.length-1))
+    .join('\n')
+    .trim();
+}
+
+/* ================= consola de salida ================= */
+function pintarSalida(caja, res, etiqueta){
+  caja.classList.remove('oculto');
+  caja.innerHTML = '';
+  caja.appendChild(crear('div','resumen', etiqueta || 'Resultado'));
+  if(res.error){
+    const pre = crear('pre','consola rota');
+    pre.textContent = res.error.completo;
+    caja.appendChild(pre);
+    if(res.error.pista) caja.appendChild(crear('p','mensaje info','<b>Qué suele significar:</b> '+esc(res.error.pista)));
+    if(res.salida) {
+      caja.appendChild(crear('p','pie-tabla','Alcanzó a mostrar esto antes de romperse:'));
+      const antes = crear('pre','consola');
+      antes.textContent = res.salida;
+      caja.appendChild(antes);
+    }
+    return;
+  }
+  const pre = crear('pre','consola');
+  if(res.salida === ''){
+    pre.classList.add('vacia');
+    pre.textContent = 'El código se ejecutó bien, pero no mostró nada. ¿Te faltó un print?';
+  }else{
+    pre.textContent = res.salida;
+  }
+  caja.appendChild(pre);
+}
+
+/* ================= bloque de codigo ================= */
+function bloqueCodigo(b){
+  const caja = crear('div','codigo');
+  const cab = crear('div','codigo-cab','<span class="et">'+esc(b.titulo||'Python')+'</span>');
+  const acc = crear('div','acciones');
+  cab.appendChild(acc);
+  caja.appendChild(cab);
+  const pre = crear('pre','', '<code>'+resaltar(b.py)+'</code>');
+  caja.appendChild(pre);
+  const salida = crear('div','salida oculto');
+  if(b.ejecutable){
+    const bEj = crear('button','btn chico','▶ Ejecutar');
+    bEj.type='button';
+    const bEd = crear('button','btn fantasma chico','✎ Editar');
+    bEd.type='button';
+    acc.appendChild(bEj); acc.appendChild(bEd);
+    let ta = null;
+    alCambiarMotor(estado=>{
+      bEj.disabled = (estado !== 'listo');
+      if(estado==='cargando') bEj.textContent = '▶ Cargando…';
+      else if(estado==='falla') bEj.textContent = '▶ No disponible';
+      else bEj.textContent = '▶ Ejecutar';
+    });
+    bEj.addEventListener('click', async ()=>{
+      bEj.disabled = true; bEj.textContent = '▶ Ejecutando…';
+      const res = await correrPython(ta ? ta.value : b.py);
+      pintarSalida(salida, res, b.esperaError ? 'Este ejemplo falla a propósito' : 'Resultado');
+      bEj.disabled = false; bEj.textContent = '▶ Ejecutar';
+    });
+    bEd.addEventListener('click',()=>{
+      if(ta) return;
+      ta = crear('textarea','editor');
+      ta.value = b.py; ta.spellcheck=false;
+      ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off');
+      ta.setAttribute('aria-label','Editar este ejemplo');
+      ta.rows = Math.min(16, b.py.split('\n').length + 1);
+      pre.replaceWith(ta);
+      bEd.remove();
+      permitirTab(ta);
+    });
+    caja.appendChild(salida);
+  }
+  return caja;
+}
+
+function permitirTab(ta){
+  ta.addEventListener('keydown', ev=>{
+    if(ev.key !== 'Tab') return;
+    ev.preventDefault();
+    const ini = ta.selectionStart, fin = ta.selectionEnd;
+    ta.value = ta.value.slice(0,ini) + '    ' + ta.value.slice(fin);
+    ta.selectionStart = ta.selectionEnd = ini + 4;
+  });
+}
+
+/* ================= ejercicios ================= */
+function bloqueEjercicio(ej, indice){
+  const caja = crear('div','ejercicio');
+  const titulo = crear('div','consigna');
+  titulo.innerHTML = '<span class="et">Ejercicio '+(indice+1)+'</span>' + esc(ej.consigna);
+  if(PROGRESO[ej.id]) titulo.innerHTML += '<span class="insignia">✓ resuelto</span>';
+  caja.appendChild(titulo);
+  if(ej.nota) caja.appendChild(crear('div','nota', ej.nota));
+
+  const lab = crear('div','lab');
+  lab.innerHTML = '<div class="lab-cab"><b>Tu código</b></div>';
+  const ta = crear('textarea','editor');
+  ta.value = ej.inicial || '';
+  ta.spellcheck = false; ta.rows = 7;
+  ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off');
+  ta.setAttribute('aria-label','Escribe aquí tu código de Python');
+  ta.id = 'ed_' + ej.id;
+  permitirTab(ta);
+  lab.appendChild(ta);
+  const acciones = crear('div','lab-acciones');
+  lab.appendChild(acciones);
+  const salida = crear('div','salida oculto');
+  lab.appendChild(salida);
+  caja.appendChild(lab);
+
+  const ayudas = crear('div','');
+  const panel = (etiqueta, contenido, esCodigo)=>{
+    const p = crear('div','ayuda oculto');
+    p.innerHTML = '<h5>'+etiqueta+'</h5>' + (esCodigo ? '<pre><code>'+resaltar(contenido)+'</code></pre>' : '<p>'+contenido+'</p>');
+    ayudas.appendChild(p);
+    return p;
+  };
+  const pPista = panel('Pista', esc(ej.pista));
+  const pSintaxis = panel('Forma de la solución', ej.sintaxis, true);
+  const pSolucion = panel('Solución', ej.solucion, true);
+
+  const bEj = crear('button','btn fantasma chico','▶ Ejecutar'); bEj.type='button';
+  const bRev = crear('button','btn chico','✓ Revisar'); bRev.type='button';
+  alCambiarMotor(estado=>{
+    const ok = estado==='listo';
+    bEj.disabled = !ok; bRev.disabled = !ok;
+    if(estado==='cargando'){ bEj.textContent='▶ Cargando…'; bRev.textContent='✓ Cargando…'; }
+    else if(estado==='falla'){ bEj.textContent='▶ No disponible'; bRev.textContent='✓ No disponible'; }
+    else { bEj.textContent='▶ Ejecutar'; bRev.textContent='✓ Revisar'; }
+  });
+  bEj.addEventListener('click', async ()=>{
+    bEj.disabled=true;
+    const res = await correrPython(ta.value);
+    pintarSalida(salida, res, 'Lo que muestra tu código');
+    bEj.disabled=false;
+  });
+  bRev.addEventListener('click', async ()=>{
+    bRev.disabled=true; bRev.textContent='✓ Revisando…';
+    const mia = await correrPython(ta.value);
+    pintarSalida(salida, mia, 'Lo que muestra tu código');
+    if(!mia.error){
+      const buena = await correrPython(ej.solucion);
+      if(normalizar(mia.salida) === normalizar(buena.salida) && normalizar(buena.salida) !== ''){
+        salida.appendChild(crear('p','mensaje ok','<b>¡Correcto!</b> Tu código muestra exactamente lo que se pedía.'));
+        marcar(ej.id);
+        if(!$('.insignia',titulo)) titulo.appendChild(crear('span','insignia','✓ resuelto'));
+      }else if(ej.trampa){
+        const caida = await correrPython(ej.trampa.solucion);
+        if(normalizar(mia.salida) === normalizar(caida.salida)){
+          salida.appendChild(crear('p','mensaje mal','<b>Caíste en la trampa.</b> '+ej.trampa.mensaje));
+        }else{
+          salida.appendChild(crear('p','mensaje mal', comparar(mia.salida, buena.salida)));
+        }
+      }else{
+        salida.appendChild(crear('p','mensaje mal', comparar(mia.salida, buena.salida)));
+      }
+    }
+    bRev.disabled=false; bRev.textContent='✓ Revisar';
+  });
+
+  const bPista = crear('button','btn fantasma chico','💡 Pista'); bPista.type='button';
+  bPista.addEventListener('click',()=> pPista.classList.toggle('oculto'));
+  const bSin = crear('button','btn fantasma chico','📐 Sintaxis'); bSin.type='button';
+  bSin.addEventListener('click',()=> pSintaxis.classList.toggle('oculto'));
+  const bSol = crear('button','btn oro chico','✨ Solución'); bSol.type='button';
+  bSol.addEventListener('click',()=>{
+    pSolucion.classList.toggle('oculto');
+    if(!pSolucion.classList.contains('oculto') && !$('.copiar',pSolucion)){
+      const bc = crear('button','btn fantasma chico copiar','Copiar al editor'); bc.type='button';
+      bc.style.marginTop='8px';
+      bc.addEventListener('click',()=>{ ta.value = ej.solucion; ta.focus(); });
+      pSolucion.appendChild(bc);
+    }
+  });
+  [bEj,bRev,bPista,bSin,bSol].forEach(b=> acciones.appendChild(b));
+  caja.appendChild(ayudas);
+  return caja;
+}
+
+function comparar(mia, buena){
+  const a = normalizar(mia).split('\n').filter(l=>l!=='');
+  const b = normalizar(buena).split('\n').filter(l=>l!=='');
+  if(normalizar(mia) === '') return '<b>Todavía no.</b> Tu código no mostró nada. ¿Te faltó el print?';
+  if(a.length !== b.length) return '<b>Todavía no.</b> Tu código muestra '+a.length+' línea(s) y se esperaban '+b.length+'. Revisa si te falta o te sobra algo.';
+  for(let i=0;i<a.length;i++){
+    if(a[i] !== b[i]){
+      return '<b>Casi.</b> La línea '+(i+1)+' no coincide. Revisa los datos, el orden y las columnas.';
+    }
+  }
+  return '<b>Todavía no.</b> Revisa el orden de las líneas.';
+}
+
+/* ================= quiz ================= */
+function bloqueQuiz(preguntas, moduloId){
+  const caja = crear('section','quiz');
+  caja.appendChild(crear('div','brillos'));
+  brillitos($('.brillos',caja),3);
+  caja.appendChild(crear('h4','','Repaso rápido'));
+  preguntas.forEach((q,i)=>{
+    const id = moduloId+'q'+i;
+    const bloque = crear('div','');
+    bloque.style.marginTop = i===0 ? '6px' : '18px';
+    bloque.appendChild(crear('p','pregunta', (i+1)+'. '+q.p));
+    const ops = crear('div','opciones');
+    const expl = crear('p','mensaje ok oculto', '<b>Por qué:</b> '+esc(q.exp));
+    q.ops.forEach((texto,j)=>{
+      const b = crear('button','opcion','<span class="letra">'+String.fromCharCode(97+j)+'</span><span>'+texto+'</span>');
+      b.type='button';
+      b.addEventListener('click',()=>{
+        if(b.disabled) return;
+        const correcto = j===q.ok;
+        b.classList.add(correcto?'correcta':'incorrecta');
+        if(correcto){
+          ops.querySelectorAll('.opcion').forEach(o=> o.disabled = true);
+          expl.classList.remove('oculto');
+          marcar(id);
+        }else{ b.disabled = true; }
+      });
+      ops.appendChild(b);
+    });
+    if(PROGRESO[id]){
+      ops.querySelectorAll('.opcion').forEach((o,j)=>{ o.disabled=true; if(j===q.ok) o.classList.add('correcta'); });
+      expl.classList.remove('oculto');
+    }
+    bloque.appendChild(ops);
+    bloque.appendChild(expl);
+    caja.appendChild(bloque);
+  });
+  return caja;
+}
+
+/* ================= widget: los datos de Glow Lab ================= */
+function widgetDatos(){
+  const caja = crear('div','visor');
+  const tabs = crear('div','controles');
+  const cuerpo = crear('div','');
+  const tablas = {
+    productos:{cols:['producto_id','nombre','categoria','precio','stock'],
+      datos:[[1,"Serum Vitamina C","serum",89.0,40],[2,"Crema Hidratante Rosa","crema",65.5,25],[3,"Protector Solar FPS50","proteccion",72.0,60],[4,"Limpiador Suave","limpieza",38.0,80],[5,"Serum Niacinamida","serum",79.0,18],[6,"Mascarilla Oro","mascarilla",120.0,12],[7,"Tonico Rosas","limpieza",45.0,35],[8,"Contorno de Ojos","crema",95.0,0],[9,"Exfoliante AHA","limpieza",58.0,22],[10,"Aceite Rosa Mosqueta","aceite",110.0,9]],
+      desc:'El catálogo de Glow Lab. 10 productos.'},
+    clientas:{cols:['clienta_id','nombre','ciudad','membresia','compras'],
+      datos:[[1,"Valeria Rios","Lima","glow",5],[2,"Camila Soto","Arequipa","basico",2],[3,"Fernanda Luna","Bogota","glow",3],[4,"Antonia Vera","Santiago","premium",4],[5,"Paula Gomez","Santiago","glow",2],[6,"Micaela Torres","Arequipa","premium",2],[7,"Ximena Rojas","Lima","basico",0],[8,"Carolina Vega","Quito","glow",0]],
+      desc:'Las 8 clientas de Glow Lab.'},
+    ventas:{cols:['venta_id','fecha','clienta_id','producto_id','cantidad','total'],
+      datos:[[1,"2026-01-15",1,1,2,178.0],[2,"2026-01-18",3,3,1,72.0],[3,"2026-02-02",1,6,1,120.0],[4,"2026-02-14",4,2,3,196.5],[5,"2026-02-28",2,4,2,76.0],[6,"2026-03-05",5,1,1,89.0],[7,"2026-03-10",1,5,1,79.0],[8,"2026-03-22",6,7,2,90.0],[9,"2026-04-01",3,10,1,110.0],[10,"2026-04-15",4,9,2,116.0],[11,"2026-04-20",7,1,1,89.0],[12,"2026-05-03",1,3,1,72.0],[13,"2026-05-18",2,6,1,120.0],[14,"2026-06-01",5,2,2,131.0],[15,"2026-06-12",3,5,1,79.0],[16,"2026-07-04",8,4,3,114.0],[17,"2026-07-19",1,10,1,110.0],[18,"2026-08-02",4,6,1,120.0],[19,"2026-08-25",6,1,1,89.0],[20,"2026-09-10",2,3,2,144.0]],
+      desc:'Las 20 ventas del primer semestre 2026.'},
+  };
+  function pintar(cual){
+    tabs.querySelectorAll('.pestana').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.t===cual)));
+    const t = tablas[cual];
+    let h = '<p class="pie-tabla">'+esc(t.desc)+'</p>';
+    h += '<div class="tabla-envoltura"><table><thead><tr>';
+    t.cols.forEach(c=> h += '<th>'+esc(c)+'</th>');
+    h += '</tr></thead><tbody>';
+    t.datos.forEach(f=>{
+      h += '<tr>';
+      f.forEach(c=> h += '<td>'+esc(c)+'</td>');
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<p class="pie-tabla">En Python esta tabla se llama <code class="en-linea">'+cual+'</code> (un DataFrame de pandas).</p>';
+    cuerpo.innerHTML = h;
+  }
+  Object.keys(tablas).forEach((t,i)=>{
+    const b = crear('button','pestana', t);
+    b.type='button'; b.dataset.t=t;
+    b.setAttribute('aria-pressed', String(i===0));
+    b.addEventListener('click',()=> pintar(t));
+    tabs.appendChild(b);
+  });
+  caja.appendChild(tabs); caja.appendChild(cuerpo);
+  pintar('productos');
+  return caja;
+}
+
+/* ================= certificado ================= */
+function pintarCertificado(caja){
+  const hechos = Object.keys(PROGRESO).length;
+  const total = totalItems();
+  const pct = Math.round(100*hechos/total);
+  const completo = hechos >= total;
+  caja.innerHTML = '';
+  const tarjeta = crear('div','certificado');
+  tarjeta.appendChild(crear('div','brillos'));
+  const cont = crear('div','');
+  cont.style.position='relative';
+  if(completo){
+    cont.innerHTML = '<p class="sello">✦ Parte 2 completada ✦</p><h3>Ya sabes pandas</h3>'
+      + '<p style="color:var(--tinta-suave);margin-top:8px">Resolviste los '+total+' ejercicios y preguntas. '
+      + 'Sabes crear DataFrames, filtrar, agrupar, unir tablas y analizar datos. '
+      + 'Ya puedes pasar a la parte 3: Visualización.</p>';
+  }else{
+    cont.innerHTML = '<p class="sello">Tu avance</p><h3>'+pct+'% de la parte 2</h3>'
+      + '<p style="color:var(--tinta-suave);margin-top:8px">Llevas <b style="color:var(--rosa-fuerte)">'+hechos+'</b> de '+total+' ejercicios y preguntas resueltos.</p>';
+  }
+  tarjeta.appendChild(cont);
+  caja.appendChild(tarjeta);
+  brillitos($('.brillos',tarjeta), completo ? 8 : 4);
+}
+function widgetCertificado(){
+  const caja = crear('div','');
+  caja.id = 'certificadoCaja';
+  pintarCertificado(caja);
+  return caja;
+}
+
+/* ================= render de modulos ================= */
+const WIDGETS = {datos:widgetDatos, certificado:widgetCertificado};
+let actual = 0;
+
+function bloqueA(b){
+  if(b.t==='p') return crear('p','',b.html);
+  if(b.t==='h') return crear('h3','',esc(b.txt));
+  if(b.t==='nota') return crear('div','nota'+(b.estilo==='rosa'?' rosa':''), b.html);
+  if(b.t==='lista'){
+    const ul = crear('ul','lista'+(b.num?' numerada':''));
+    b.items.forEach(i=> ul.appendChild(crear('li','',i)));
+    return ul;
+  }
+  if(b.t==='tabla'){
+    let h = '<div class="tabla-envoltura"><table><thead><tr>';
+    b.cols.forEach(c=> h += '<th>'+c+'</th>');
+    h += '</tr></thead><tbody>';
+    b.filas.forEach(f=>{
+      h += '<tr>';
+      f.forEach((c,i)=> h += '<td style="white-space:normal'+(i===0?';font-family:var(--mono);color:var(--rosa-fuerte);font-size:.82rem':'')+'">'+c+'</td>');
+      h += '</tr>';
+    });
+    return crear('div','', h+'</tbody></table></div>');
+  }
+  if(b.t==='codigo') return bloqueCodigo(b);
+  if(b.t==='widget' && WIDGETS[b.w]) return WIDGETS[b.w]();
+  return crear('div','');
+}
+
+function renderModulo(i){
+  actual = Math.max(0, Math.min(MODULOS.length-1, i));
+  const m = MODULOS[actual];
+  const vista = $('#vista');
+  vista.innerHTML = '';
+  const cab = crear('header','modulo-cab');
+  cab.appendChild(crear('div','brillos'));
+  const ch = crear('div','');
+  ch.style.position = 'relative';
+  const numero = m.id==='reto' ? 'Reto final' : 'Módulo '+String(actual+1).padStart(2,'0');
+  ch.innerHTML = '<p class="ojal">'+numero+' · '+esc(m.nivel)+'</p>';
+  ch.appendChild(crear('h2','',esc(m.titulo)));
+  ch.appendChild(crear('p','meta-modulo',esc(m.meta)));
+  cab.appendChild(ch);
+  vista.appendChild(cab);
+  brillitos($('.brillos',cab),4);
+
+  const cuerpo = crear('div','bloque');
+  (m.bloques||[]).forEach(b=> cuerpo.appendChild(bloqueA(b)));
+  vista.appendChild(cuerpo);
+
+  if((m.quiz||[]).length) vista.appendChild(bloqueQuiz(m.quiz, m.id));
+
+  if((m.ejercicios||[]).length){
+    const h = crear('h3','','Practica');
+    h.style.marginTop = '26px';
+    vista.appendChild(h);
+    vista.appendChild(crear('p','meta-modulo','Escribe tu código y dale a Revisar. Si te trabas, las pistas están ahí para usarse: no es hacer trampa.'));
+    m.ejercicios.forEach((e,k)=> vista.appendChild(bloqueEjercicio(e,k)));
+  }
+
+  if(m.id==='reto') vista.appendChild(widgetCertificado());
+
+  $('#posicionTexto').textContent = (actual+1)+' / '+MODULOS.length;
+  $('#btnAnterior').disabled = actual===0;
+  $('#btnSiguiente').disabled = actual===MODULOS.length-1;
+  document.querySelectorAll('.chip[data-i]').forEach((c,j)=> c.setAttribute('aria-current', String(j===actual)));
+  const chip = document.querySelectorAll('.chip[data-i]')[actual];
+  if(chip && chip.scrollIntoView) chip.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  pintarProgreso();
+  try{ history.replaceState(null,'','#'+m.id); }catch(e){}
+}
+
+function irA(i, desplazar){
+  renderModulo(i);
+  if(desplazar){
+    $('#portada').classList.add('oculto');
+    const y = $('#contenedorModulo').getBoundingClientRect().top + window.pageYOffset - 92;
+    window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+  }
+}
+
+function construirRiel(){
+  const riel = $('#riel');
+  const inicio = crear('button','chip inicio','✦ Inicio');
+  inicio.type = 'button';
+  inicio.addEventListener('click',()=>{
+    $('#portada').classList.remove('oculto');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  riel.appendChild(inicio);
+  MODULOS.forEach((m,i)=>{
+    const b = crear('button','chip', m.id==='reto' ? '★ Reto final' : (i+1)+'. '+m.titulo.split(':')[0]);
+    b.type = 'button';
+    b.dataset.i = i;
+    b.setAttribute('aria-current', String(i===0));
+    b.addEventListener('click',()=> irA(i,true));
+    riel.appendChild(b);
+  });
+}
+
+function iniciar(){
+  cargarProgreso();
+  construirRiel();
+  brillitos($('#brillosPortada'),9);
+  brillitos($('#brillosPie'),4);
+  let inicial = 0;
+  const h = (location.hash||'').replace('#','');
+  const idx = MODULOS.findIndex(m=> m.id===h);
+  if(idx>=0) inicial = idx;
+  renderModulo(inicial);
+  $('#btnAnterior').addEventListener('click',()=> irA(actual-1,true));
+  $('#btnSiguiente').addEventListener('click',()=> irA(actual+1,true));
+  $('#btnEmpezar').addEventListener('click',()=> irA(0,true));
+  $('#btnSeguir').addEventListener('click',()=>{
+    let destino = MODULOS.findIndex(m=> !moduloCompleto(m));
+    if(destino<0) destino = MODULOS.length-1;
+    irA(destino,true);
+  });
+  $('#btnReiniciar').addEventListener('click',()=>{
+    PROGRESO = {};
+    guardarProgreso();
+    renderModulo(actual);
+  });
+  cargarMotor().catch(()=>{});
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar);
+else iniciar();
+</script>
+</body>
+</html>

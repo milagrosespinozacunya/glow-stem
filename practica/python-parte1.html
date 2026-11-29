@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python de Cero a Pro</title>
+<meta name="description" content="Curso interactivo de Python desde cero, con Python de verdad corriendo dentro de la página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: curso en una columna; cabecera fija con progreso, riel de modulos,
+   un modulo a la vez, editor de Python real con Pyodide. */
+:root{
+  --blanco:#FFFFFF;
+  --rosa-fuerte:#D81B7E;
+  --rosa:#FF5FA2;
+  --rosa-suave:#FFF2F8;
+  --rosa-borde:#F8D3E5;
+  --oro:#B88A1F;
+  --oro-claro:#F3D27C;
+  --tinta:#3B2435;
+  --tinta-suave:#7C5E6E;
+  --exito:#1A8F6A;
+  --exito-fondo:#EAF9F3;
+  --error:#C62B57;
+  --error-fondo:#FFF0F3;
+  --aviso:#A86A00;
+  --aviso-fondo:#FFF8E8;
+  --sombra:0 10px 30px -18px rgba(216,27,126,.55);
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --cuerpo:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--blanco);color:var(--tinta);
+  font-family:var(--cuerpo);font-size:16px;line-height:1.65;
+  -webkit-text-size-adjust:100%;
+}
+img{max-width:100%}
+[hidden]{display:none!important}
+.envoltura{
+  width:100%;max-width:820px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--blanco);z-index:60}
+h1,h2,h3,h4{font-family:var(--display);color:var(--rosa-fuerte);text-wrap:balance;margin:0;line-height:1.18;font-weight:700}
+h1{font-size:clamp(2rem,8vw,3.1rem)}
+h2{font-size:clamp(1.5rem,5.6vw,2.1rem)}
+h3{font-size:1.18rem}
+p{margin:0}
+a{color:var(--rosa-fuerte)}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px;border-radius:8px}
+
+.brillos{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.brillo{position:absolute;color:var(--oro-claro);opacity:.85;animation:destello 3.6s ease-in-out infinite}
+.brillo svg{display:block}
+@keyframes destello{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.1) rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.brillo{animation:none;opacity:.6}*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rosa-borde)}
+.barra-fila{display:flex;align-items:center;gap:10px;padding-block:9px}
+.marca{font-family:var(--display);font-weight:700;color:var(--rosa-fuerte);font-size:1.05rem;white-space:nowrap}
+.marca span{color:var(--oro)}
+.progreso-caja{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.progreso-riel{flex:1;min-width:40px;height:9px;border-radius:99px;background:var(--rosa-suave);border:1px solid var(--rosa-borde);overflow:hidden}
+.progreso-barra{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--rosa),var(--rosa-fuerte) 60%,var(--oro-claro));transition:width .5s ease}
+.progreso-texto{font-size:.78rem;font-weight:800;color:var(--rosa-fuerte);font-variant-numeric:tabular-nums;white-space:nowrap}
+.riel{display:flex;gap:7px;overflow-x:auto;padding-block:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.riel::-webkit-scrollbar{height:5px}
+.riel::-webkit-scrollbar-thumb{background:var(--rosa-borde);border-radius:9px}
+.chip{flex:0 0 auto;border:1px solid var(--rosa-borde);background:var(--blanco);color:var(--tinta-suave);
+  border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;white-space:nowrap;position:relative}
+.chip[aria-current="true"]{background:var(--rosa-fuerte);border-color:var(--rosa-fuerte);color:#fff}
+.chip.hecho::after{content:"✓";margin-left:6px;color:var(--oro);font-weight:800}
+.chip[aria-current="true"].hecho::after{color:var(--oro-claro)}
+
+.portada{position:relative;padding-block:28px 22px;text-align:center}
+.portada .contenido{position:relative;z-index:1}
+.cinta{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--oro);background:#FFFBF0;border:1px solid #F3E3BE;border-radius:99px;padding:5px 14px}
+.portada h1{margin-block:14px 10px}
+.portada h1 em{font-style:italic;color:var(--oro)}
+.bajada{color:var(--tinta-suave);max-width:46ch;margin:0 auto;font-size:1.02rem}
+.portada-acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.tarjetas-ruta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:22px;text-align:left}
+.ruta-item{border:1px solid var(--rosa-borde);border-radius:16px;padding:12px 14px;background:var(--rosa-suave)}
+.ruta-item .n{font-family:var(--display);font-size:1.5rem;color:var(--oro);line-height:1}
+.ruta-item b{display:block;color:var(--rosa-fuerte);font-size:.95rem;margin-top:2px}
+.ruta-item small{color:var(--tinta-suave);font-size:.84rem;line-height:1.4;display:block}
+
+.btn{border-radius:99px;border:1px solid var(--rosa-fuerte);background:var(--rosa-fuerte);color:#fff;
+  padding:10px 18px;font-weight:800;font-size:.92rem;box-shadow:var(--sombra);transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn.fantasma{background:var(--blanco);color:var(--rosa-fuerte);box-shadow:none}
+.btn.oro{background:linear-gradient(135deg,#F7E2AE,#E8C06A);border-color:#DDB055;color:#6A4A05}
+.btn.chico{padding:7px 13px;font-size:.82rem;font-weight:700}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.modulo{padding-block:22px 8px;position:relative}
+.modulo-cab{position:relative;padding-block:6px 14px}
+.ojal{font-size:.73rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--oro)}
+.meta-modulo{color:var(--tinta-suave);font-size:.9rem;margin-top:8px}
+.bloque{margin-top:18px}
+.bloque > p + p{margin-top:12px}
+.lista{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:9px}
+.lista li{position:relative;padding-left:24px;color:var(--tinta)}
+.lista li::before{content:"✦";position:absolute;left:4px;top:0;color:var(--oro);font-size:.85rem}
+.lista.numerada{counter-reset:paso}
+.lista.numerada li{counter-increment:paso}
+.lista.numerada li::before{content:counter(paso);font-family:var(--display);font-weight:700;color:var(--rosa-fuerte);font-size:.95rem;left:2px}
+.nota{border-left:4px solid var(--oro-claro);background:#FFFBF0;border-radius:0 14px 14px 0;padding:12px 14px;margin-top:16px;font-size:.95rem}
+.nota b{color:var(--oro)}
+.nota.rosa{border-left-color:var(--rosa);background:var(--rosa-suave)}
+.nota.rosa b{color:var(--rosa-fuerte)}
+.nota.lineas p{margin:0}
+.nota.lineas p + p{margin-top:7px}
+code.en-linea{font-family:var(--mono);font-size:.88em;background:var(--rosa-suave);border:1px solid var(--rosa-borde);
+  border-radius:6px;padding:1px 5px;color:var(--rosa-fuerte);white-space:nowrap}
+.tabla-envoltura{overflow-x:auto;border:1px solid var(--rosa-borde);border-radius:14px;margin-top:12px;background:var(--blanco)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:min-content}
+th,td{padding:7px 11px;text-align:left;border-bottom:1px solid var(--rosa-borde);white-space:nowrap}
+th{background:var(--rosa-suave);color:var(--rosa-fuerte);font-weight:800;font-size:.76rem;letter-spacing:.04em;text-transform:uppercase}
+td{font-variant-numeric:tabular-nums;color:var(--tinta)}
+tr:last-child td{border-bottom:none}
+tr.apagada td{opacity:.42}
+tr.coincide td{background:#FFF4D6}
+</style>
+<style>
+/* ---------- codigo ---------- */
+.codigo{position:relative;margin-top:14px;border:1px solid var(--rosa-borde);border-radius:16px;overflow:hidden;background:#FFF9FC}
+.codigo-cab{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--rosa-suave);border-bottom:1px solid var(--rosa-borde)}
+.codigo-cab span.et{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa-fuerte)}
+.codigo-cab .acciones{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+pre{margin:0;padding:13px 14px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.7;color:var(--tinta);tab-size:4}
+pre code{font-family:inherit}
+.k{color:var(--rosa-fuerte);font-weight:700}
+.f{color:var(--oro);font-weight:700}
+.s{color:#1A8F6A}
+.n{color:#B5367A}
+.c{color:#A98FA0;font-style:italic}
+
+/* ---------- editor ---------- */
+.lab{border:1px solid var(--rosa-borde);border-radius:18px;overflow:hidden;margin-top:14px;background:var(--blanco);box-shadow:var(--sombra)}
+.lab-cab{display:flex;align-items:center;gap:8px;padding:9px 13px;background:linear-gradient(90deg,var(--rosa-suave),#FFFBF0);border-bottom:1px solid var(--rosa-borde)}
+.lab-cab b{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa-fuerte)}
+textarea.editor{width:100%;border:none;border-top:1px solid var(--rosa-borde);padding:12px 13px;font-family:var(--mono);
+  font-size:.86rem;line-height:1.7;color:var(--tinta);background:#FFFDFE;resize:vertical;min-height:120px;display:block;tab-size:4}
+textarea.editor:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 2px var(--rosa-borde)}
+.lab-acciones{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;border-top:1px solid var(--rosa-borde);background:#FFFCFD}
+.salida{border-top:1px solid var(--rosa-borde);padding:12px}
+.salida .resumen{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--oro);margin-bottom:6px}
+pre.consola{background:#FFFBFD;border:1px solid var(--rosa-borde);border-radius:12px;padding:11px 13px;
+  font-size:.84rem;white-space:pre-wrap;word-break:break-word;color:var(--tinta);max-height:330px;overflow-y:auto}
+pre.consola.vacia{color:var(--tinta-suave);font-style:italic}
+pre.consola.rota{background:var(--error-fondo);border-color:#F7C9D5;color:var(--error)}
+.mensaje{border-radius:12px;padding:10px 13px;font-size:.9rem;margin-top:10px}
+.mensaje.ok{background:var(--exito-fondo);color:var(--exito);border:1px solid #BCE8D8}
+.mensaje.mal{background:var(--error-fondo);color:var(--error);border:1px solid #F7C9D5}
+.mensaje.info{background:var(--aviso-fondo);color:var(--aviso);border:1px solid #F3E3BE}
+.mensaje b{font-weight:800}
+.ayuda{margin-top:10px;border:1px dashed var(--rosa-borde);border-radius:14px;padding:11px 13px;background:var(--rosa-suave);font-size:.92rem}
+.ayuda h5{margin:0 0 6px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);font-family:var(--cuerpo);font-weight:800}
+.ayuda pre{padding:0;background:none;font-size:.82rem}
+.consigna{border:1px solid var(--rosa-borde);border-left:5px solid var(--rosa);border-radius:0 16px 16px 0;padding:13px 15px;background:var(--rosa-suave)}
+.consigna .et{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--rosa-fuerte);display:block;margin-bottom:4px}
+.ejercicio{margin-top:20px}
+.insignia{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;color:var(--exito);background:var(--exito-fondo);
+  border:1px solid #BCE8D8;border-radius:99px;padding:3px 10px;margin-left:8px}
+
+/* ---------- estado de Pyodide ---------- */
+.motor{display:flex;align-items:center;gap:9px;font-size:.84rem;padding:10px 14px;border-radius:14px;
+  border:1px solid #F3E3BE;background:var(--aviso-fondo);color:var(--aviso);margin-top:12px}
+.motor.listo{border-color:#BCE8D8;background:var(--exito-fondo);color:var(--exito)}
+.motor.falla{border-color:#F7C9D5;background:var(--error-fondo);color:var(--error)}
+.girando{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+  animation:girar .8s linear infinite;flex-shrink:0}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* ---------- quiz ---------- */
+.quiz{border:1px solid var(--rosa-borde);border-radius:18px;padding:15px;margin-top:18px;background:#FFFDFE;position:relative;overflow:hidden}
+.quiz h4{color:var(--rosa-fuerte);font-family:var(--display);font-size:1.05rem;font-weight:700}
+.quiz .pregunta{font-weight:700;margin-top:4px}
+.opciones{display:grid;gap:8px;margin-top:11px}
+.opcion{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--rosa-borde);
+  background:var(--blanco);border-radius:13px;padding:10px 12px;font-size:.93rem;color:var(--tinta);transition:all .15s ease}
+.opcion .letra{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--rosa-suave);color:var(--rosa-fuerte);
+  font-weight:800;font-size:.76rem;display:grid;place-items:center;font-family:var(--mono)}
+.opcion:hover:not(:disabled){border-color:var(--rosa);background:var(--rosa-suave)}
+.opcion.correcta{border-color:#9BDFC6;background:var(--exito-fondo);color:var(--exito);font-weight:700}
+.opcion.correcta .letra{background:#C8EFE1;color:var(--exito)}
+.opcion.incorrecta{border-color:#F3B9C9;background:var(--error-fondo);color:var(--error)}
+.opcion.incorrecta .letra{background:#F9D5DF;color:var(--error)}
+.opcion:disabled{cursor:default}
+
+/* ---------- widgets ---------- */
+.controles{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pestana{border:1px solid var(--rosa-borde);background:var(--blanco);color:var(--tinta-suave);border-radius:99px;
+  padding:6px 13px;font-size:.82rem;font-weight:700}
+.pestana[aria-pressed="true"]{background:var(--rosa-fuerte);color:#fff;border-color:var(--rosa-fuerte)}
+.visor{border:1px solid var(--rosa-borde);border-radius:18px;padding:14px;margin-top:12px;background:#FFFDFE}
+.pie-tabla{margin-top:11px;font-size:.86rem;color:var(--tinta-suave)}
+.pie-tabla b{color:var(--tinta)}
+.marcador{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:11px 15px;border-radius:14px;
+  background:linear-gradient(100deg,var(--rosa-suave),#FFFBF0);border:1px solid var(--rosa-borde)}
+.marcador .cifra{font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--rosa-fuerte);line-height:1}
+.marcador .rotulo{font-size:.86rem;font-weight:700;color:var(--oro);letter-spacing:.03em}
+
+/* celdas de posicion (strings y listas) */
+.celdas{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.celda{display:flex;flex-direction:column;align-items:center;gap:3px}
+.celda .caja{min-width:38px;padding:7px 9px;border:1px solid var(--rosa-borde);border-radius:9px;background:var(--blanco);
+  font-family:var(--mono);font-size:.84rem;color:var(--tinta);text-align:center}
+.celda .pos{font-family:var(--mono);font-size:.7rem;color:var(--tinta-suave)}
+.celda .neg{font-family:var(--mono);font-size:.66rem;color:var(--oro)}
+.celda.marcada .caja{background:#FFF4D6;border-color:#EBCF8E;font-weight:700}
+
+/* bucle paso a paso */
+.vuelta{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-top:10px;font-size:.88rem}
+.vuelta .et{font-family:var(--mono);font-size:.78rem;color:var(--oro);font-weight:700;white-space:nowrap}
+.vuelta code{font-family:var(--mono);font-size:.84rem;color:var(--rosa-fuerte)}
+.barra-pasos{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.paso-n{width:30px;height:30px;border-radius:9px;border:1px solid var(--rosa-borde);background:var(--blanco);
+  font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--tinta-suave);display:grid;place-items:center}
+.paso-n[aria-pressed="true"]{background:var(--rosa-fuerte);border-color:var(--rosa-fuerte);color:#fff}
+
+.nav-modulo{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:26px;padding-block:16px;border-top:1px solid var(--rosa-borde)}
+.pie{text-align:center;color:var(--tinta-suave);font-size:.82rem;padding-block:26px 34px;border-top:1px solid var(--rosa-borde);margin-top:20px;position:relative}
+.certificado{border:2px solid var(--oro-claro);border-radius:20px;padding:22px;text-align:center;background:linear-gradient(160deg,#FFFBF0,#FFF2F8);position:relative;overflow:hidden;margin-top:18px}
+.certificado h3{font-size:1.5rem;color:var(--rosa-fuerte)}
+.certificado .sello{font-family:var(--display);font-style:italic;color:var(--oro);font-size:1.05rem}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="envoltura">
+    <div class="barra-fila">
+      <div class="marca">Python <span>✦</span> Glow</div>
+      <div class="progreso-caja">
+        <div class="progreso-riel" role="progressbar" aria-label="Progreso del curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraProgreso">
+          <div class="progreso-barra" id="progresoRelleno"></div>
+        </div>
+        <span class="progreso-texto" id="progresoTexto">0%</span>
+      </div>
+    </div>
+    <nav class="riel" id="riel" aria-label="Módulos del curso"></nav>
+  </div>
+</header>
+
+<main>
+  <section class="portada envoltura" id="portada">
+    <div class="brillos" id="brillosPortada" aria-hidden="true"></div>
+    <div class="contenido">
+      <span class="cinta">✦ Parte 1 de 4 ✦ 14 módulos</span>
+      <h1>Python de cero a <em>pro</em></h1>
+      <p class="bajada">Los cimientos que necesitas antes de pandas y machine learning. Con Python de verdad corriendo dentro de esta página: escribes, ejecutas y ves el resultado al instante, sin instalar nada.</p>
+      <div id="estadoMotor" class="motor" style="max-width:520px;margin:18px auto 0">
+        <span class="girando"></span>
+        <span id="estadoMotorTexto">Preparando Python… (la primera vez tarda unos segundos)</span>
+      </div>
+      <div class="portada-acciones">
+        <button class="btn" id="btnEmpezar">Empezar por el módulo 1</button>
+        <button class="btn fantasma" id="btnSeguir">Continuar donde quedé</button>
+      </div>
+      <div class="tarjetas-ruta">
+        <div class="ruta-item"><div class="n">01</div><b>Lo básico</b><small>print, variables, tipos, texto y números.</small></div>
+        <div class="ruta-item"><div class="n">02</div><b>Guardar datos</b><small>Listas y diccionarios: las tablas de Python.</small></div>
+        <div class="ruta-item"><div class="n">03</div><b>Decidir y repetir</b><small>if, for, while y comprensiones.</small></div>
+        <div class="ruta-item"><div class="n">04</div><b>Escribir mejor</b><small>Funciones, errores y tu primer análisis.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="envoltura" id="contenedorModulo">
+    <article class="modulo" id="vista" tabindex="-1"></article>
+    <div class="nav-modulo">
+      <button class="btn fantasma chico" id="btnAnterior">← Anterior</button>
+      <span class="progreso-texto" id="posicionTexto"></span>
+      <button class="btn chico" id="btnSiguiente">Siguiente →</button>
+    </div>
+  </div>
+</main>
+
+<footer class="pie envoltura">
+  <div class="brillos" id="brillosPie" aria-hidden="true"></div>
+  <p>Tu progreso se guarda en este navegador. El Python que corre aquí es real (Pyodide): puedes romper lo que quieras, todo se reinicia al recargar.</p>
+  <p style="margin-top:8px"><button class="btn fantasma chico" id="btnReiniciar">Reiniciar mi progreso</button></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pyodide@314.0.7/pyodide.js"></script>
+<script>
+const PREAMBULO = "# Glow Lab: los datos con los que practicas en toda la guia.\n# Estas variables ya existen cada vez que ejecutas codigo.\n\nproductos = [\n    {\"nombre\": \"Serum Vitamina C\",      \"categoria\": \"serum\",      \"precio\": 89.0,  \"stock\": 40},\n    {\"nombre\": \"Crema Hidratante Rosa\", \"categoria\": \"crema\",      \"precio\": 65.5,  \"stock\": 25},\n    {\"nombre\": \"Protector Solar FPS50\", \"categoria\": \"proteccion\", \"precio\": 72.0,  \"stock\": 60},\n    {\"nombre\": \"Limpiador Suave\",       \"categoria\": \"limpieza\",   \"precio\": 38.0,  \"stock\": 80},\n    {\"nombre\": \"Serum Niacinamida\",     \"categoria\": \"serum\",      \"precio\": 79.0,  \"stock\": 18},\n    {\"nombre\": \"Mascarilla Oro\",        \"categoria\": \"mascarilla\", \"precio\": 120.0, \"stock\": 12},\n    {\"nombre\": \"Tonico Rosas\",          \"categoria\": \"limpieza\",   \"precio\": 45.0,  \"stock\": 35},\n    {\"nombre\": \"Contorno de Ojos\",      \"categoria\": \"crema\",      \"precio\": 95.0,  \"stock\": 0},\n    {\"nombre\": \"Exfoliante AHA\",        \"categoria\": \"limpieza\",   \"precio\": 58.0,  \"stock\": 22},\n    {\"nombre\": \"Aceite Rosa Mosqueta\",  \"categoria\": \"aceite\",     \"precio\": 110.0, \"stock\": 9},\n]\n\nclientas = [\n    {\"nombre\": \"Valeria Rios\",    \"ciudad\": \"Lima\",     \"membresia\": \"glow\",    \"compras\": 5},\n    {\"nombre\": \"Camila Soto\",     \"ciudad\": \"Arequipa\", \"membresia\": \"basico\",  \"compras\": 2},\n    {\"nombre\": \"Fernanda Luna\",   \"ciudad\": \"Bogota\",   \"membresia\": \"glow\",    \"compras\": 3},\n    {\"nombre\": \"Antonia Vera\",    \"ciudad\": \"Santiago\", \"membresia\": \"premium\", \"compras\": 4},\n    {\"nombre\": \"Paula Gomez\",     \"ciudad\": \"Santiago\", \"membresia\": \"glow\",    \"compras\": 2},\n    {\"nombre\": \"Micaela Torres\",  \"ciudad\": \"Arequipa\", \"membresia\": \"premium\", \"compras\": 2},\n    {\"nombre\": \"Ximena Rojas\",    \"ciudad\": \"Lima\",     \"membresia\": \"basico\",  \"compras\": 0},\n    {\"nombre\": \"Carolina Vega\",   \"ciudad\": \"Quito\",    \"membresia\": \"glow\",    \"compras\": 0},\n]\n\n# Listas sueltas, por si quieres practicar con algo mas simple\nnombres_productos = [\n    \"Serum Vitamina C\", \"Crema Hidratante Rosa\", \"Protector Solar FPS50\",\n    \"Limpiador Suave\", \"Serum Niacinamida\", \"Mascarilla Oro\",\n    \"Tonico Rosas\", \"Contorno de Ojos\", \"Exfoliante AHA\", \"Aceite Rosa Mosqueta\",\n]\n\nprecios = [89.0, 65.5, 72.0, 38.0, 79.0, 120.0, 45.0, 95.0, 58.0, 110.0]\n";
+const DATOS = {
+ "productos": [
+  {
+   "nombre": "Serum Vitamina C",
+   "categoria": "serum",
+   "precio": 89.0,
+   "stock": 40
+  },
+  {
+   "nombre": "Crema Hidratante Rosa",
+   "categoria": "crema",
+   "precio": 65.5,
+   "stock": 25
+  },
+  {
+   "nombre": "Protector Solar FPS50",
+   "categoria": "proteccion",
+   "precio": 72.0,
+   "stock": 60
+  },
+  {
+   "nombre": "Limpiador Suave",
+   "categoria": "limpieza",
+   "precio": 38.0,
+   "stock": 80
+  },
+  {
+   "nombre": "Serum Niacinamida",
+   "categoria": "serum",
+   "precio": 79.0,
+   "stock": 18
+  },
+  {
+   "nombre": "Mascarilla Oro",
+   "categoria": "mascarilla",
+   "precio": 120.0,
+   "stock": 12
+  },
+  {
+   "nombre": "Tonico Rosas",
+   "categoria": "limpieza",
+   "precio": 45.0,
+   "stock": 35
+  },
+  {
+   "nombre": "Contorno de Ojos",
+   "categoria": "crema",
+   "precio": 95.0,
+   "stock": 0
+  },
+  {
+   "nombre": "Exfoliante AHA",
+   "categoria": "limpieza",
+   "precio": 58.0,
+   "stock": 22
+  },
+  {
+   "nombre": "Aceite Rosa Mosqueta",
+   "categoria": "aceite",
+   "precio": 110.0,
+   "stock": 9
+  }
+ ],
+ "clientas": [
+  {
+   "nombre": "Valeria Rios",
+   "ciudad": "Lima",
+   "membresia": "glow",
+   "compras": 5
+  },
+  {
+   "nombre": "Camila Soto",
+   "ciudad": "Arequipa",
+   "membresia": "basico",
+   "compras": 2
+  },
+  {
+   "nombre": "Fernanda Luna",
+   "ciudad": "Bogota",
+   "membresia": "glow",
+   "compras": 3
+  },
+  {
+   "nombre": "Antonia Vera",
+   "ciudad": "Santiago",
+   "membresia": "premium",
+   "compras": 4
+  },
+  {
+   "nombre": "Paula Gomez",
+   "ciudad": "Santiago",
+   "membresia": "glow",
+   "compras": 2
+  },
+  {
+   "nombre": "Micaela Torres",
+   "ciudad": "Arequipa",
+   "membresia": "premium",
+   "compras": 2
+  },
+  {
+   "nombre": "Ximena Rojas",
+   "ciudad": "Lima",
+   "membresia": "basico",
+   "compras": 0
+  },
+  {
+   "nombre": "Carolina Vega",
+   "ciudad": "Quito",
+   "membresia": "glow",
+   "compras": 0
+  }
+ ]
+};
+const MODULOS = [
+{
+ id:'m1', nivel:'Primeros pasos', titulo:'Tu primer programa',
+ meta:'Qué es Python, cómo se ejecuta una línea de código y qué pasa cuando algo sale mal. Lo primero que vas a hacer es romper algo a propósito.',
+ bloques:[
+  {t:'p',html:'Python es un idioma para darle instrucciones a la computadora. Tú escribes órdenes en líneas, y la computadora las ejecuta <b>una por una, de arriba hacia abajo</b>, sin saltarse ninguna.'},
+  {t:'p',html:'La orden más básica es <code class="en-linea">print</code>, que significa "muestra esto en pantalla". Dale a <b>Ejecutar</b> y mira lo que aparece abajo.'},
+  {t:'codigo',titulo:'Tu primera línea',ejecutable:true,py:'print("Hola, soy Milagros y voy a aprender Python")'},
+  {t:'p',html:'Lo que va entre comillas se llama <b>texto</b>, y Python lo muestra tal cual. Las comillas marcan dónde empieza y dónde termina: no salen en pantalla, son para que Python sepa que eso es texto y no una orden.'},
+  {t:'h',txt:'Varias líneas, en orden'},
+  {t:'p',html:'Cada <code class="en-linea">print</code> saca una línea. El orden en que las escribes es el orden en que salen.'},
+  {t:'codigo',titulo:'Tres líneas seguidas',ejecutable:true,py:'print("Primero esto")\nprint("Despues esto")\nprint("Y al final esto")'},
+  {t:'h',txt:'Los comentarios: notas para ti, no para la computadora'},
+  {t:'p',html:'Todo lo que va después de <code class="en-linea">#</code> Python lo ignora por completo. Sirve para dejarte recordatorios dentro del código.'},
+  {t:'codigo',titulo:'Con comentarios',ejecutable:true,py:'# Esta linea Python ni la mira\nprint("Esta si se ejecuta")  # esto tampoco se ejecuta'},
+  {t:'nota',estilo:'rosa',html:'<b>Hábito profesional:</b> los comentarios explican <i>por qué</i> hiciste algo, no <i>qué</i> hiciste. El código ya dice qué hace. Un comentario útil es "uso 1.18 porque es el IGV en Perú", no "multiplico por 1.18".'},
+  {t:'h',txt:'Ahora rompe algo a propósito'},
+  {t:'p',html:'Los errores dan miedo al principio, pero son solo Python diciéndote qué no entendió. Mira este código: le falta la comilla del final. Ejecútalo y lee lo que sale.'},
+  {t:'codigo',titulo:'Un error a propósito',ejecutable:true,esperaError:true,py:'print("me falta una comilla)'},
+  {t:'p',html:'Te sale <b>SyntaxError</b>, que quiere decir "error de escritura". Python no se rompió ni se enojó: está diciendo que abriste una comilla y nunca la cerraste, así que no sabe dónde termina el texto.'},
+  {t:'nota',html:'<b>Cómo leer un error:</b> empieza por la última línea, que es la que dice el tipo de problema. Arriba te muestra en qué línea de tu código ocurrió. Casi siempre el error está en esa línea o en la de arriba.'},
+  {t:'p',html:'A lo largo de la guía vas a provocar errores a propósito varias veces. Es la forma más rápida de perderles el miedo, y en el módulo 12 hay uno entero dedicado a entenderlos.'},
+  {t:'h',txt:'Los datos con los que vas a practicar'},
+  {t:'p',html:'Para no inventar ejemplos distintos cada vez, toda la guía usa el catálogo de una tienda de skincare llamada Glow Lab. Esos datos <b>ya están cargados</b> cada vez que ejecutas código: no tienes que escribirlos.'},
+  {t:'widget',w:'datos'},
+  {t:'p',html:'Todavía no vas a entender cómo están escritos, y está bien: eso es justo lo que aprenderás en los módulos 5 y 6. Por ahora solo necesitas saber que existen.'}
+ ],
+ quiz:[
+  {p:'¿Qué hace <code class="en-linea">print</code>?',
+   ops:['Imprime en papel','Muestra algo en pantalla','Guarda un archivo','Borra el código'],ok:1,
+   exp:'A pesar del nombre, no tiene nada que ver con una impresora. Viene del inglés y aquí significa mostrar en pantalla.'},
+  {p:'¿Qué pasa con una línea que empieza con <code class="en-linea">#</code>?',
+   ops:['Se ejecuta al final','Python la ignora por completo','Da error','Se muestra en pantalla'],ok:1,
+   exp:'Es un comentario. Existe solo para que las personas lean el código más fácil; Python ni la mira.'},
+  {p:'Te sale un SyntaxError. ¿Qué significa?',
+   ops:['Que tu computadora tiene un virus','Que Python no entendió cómo escribiste algo','Que falta internet','Que el programa es muy largo'],ok:1,
+   exp:'Syntax es la forma de escribir. Un SyntaxError casi siempre es una comilla, un paréntesis o dos puntos que faltan.'}
+ ],
+ ejercicios:[
+  {id:'m1e1',consigna:'Muestra en pantalla el texto: Quiero ser cientifica de datos',
+   pista:'Una sola orden, con el texto entre comillas dobles.',
+   sintaxis:'print("tu texto aqui")',
+   solucion:'print("Quiero ser cientifica de datos")',inicial:'print('},
+  {id:'m1e2',consigna:'Muestra dos líneas, una debajo de la otra. La primera que diga Glow Lab y la segunda que diga Catalogo 2026.',
+   pista:'Dos órdenes print, una en cada línea. El orden en que las escribes es el orden en que salen.',
+   sintaxis:'print("primera")\nprint("segunda")',
+   solucion:'print("Glow Lab")\nprint("Catalogo 2026")',inicial:''}
+ ]
+},
+{
+ id:'m2', nivel:'Primeros pasos', titulo:'Variables: guardar cosas para después',
+ meta:'Una variable es una caja con nombre. Aquí aprendes a guardar valores, a reutilizarlos y a distinguir los cuatro tipos básicos.',
+ bloques:[
+  {t:'p',html:'Una <b>variable</b> es un nombre que le pones a un valor para poder usarlo después. Se crea con el signo <code class="en-linea">=</code>, que aquí no significa "es igual a" sino <b>"guarda esto acá"</b>.'},
+  {t:'codigo',titulo:'Guardar y usar',ejecutable:true,py:'producto = "Serum Vitamina C"\nprecio = 89.0\n\nprint(producto)\nprint(precio)'},
+  {t:'p',html:'Fíjate en que <code class="en-linea">producto</code> va sin comillas dentro del print. Con comillas, Python mostraría la palabra "producto"; sin comillas, va a buscar qué guardaste en esa caja. Pruébalo: dale a <b>Editar</b> y ponle comillas para ver la diferencia.'},
+  {t:'h',txt:'Se puede cambiar lo que hay dentro'},
+  {t:'p',html:'Si vuelves a usar <code class="en-linea">=</code> sobre la misma variable, el valor viejo se pierde y queda el nuevo. La computadora no avisa ni pregunta.'},
+  {t:'codigo',titulo:'El valor se reemplaza',ejecutable:true,py:'stock = 40\nprint(stock)\n\nstock = 12\nprint(stock)'},
+  {t:'h',txt:'Los cuatro tipos que necesitas al principio'},
+  {t:'tabla',cols:['Tipo','Qué guarda','Ejemplo'],filas:[
+    ['str','texto (string)','"Mascarilla Oro"'],
+    ['int','números enteros','40'],
+    ['float','números con decimales','89.5'],
+    ['bool','verdadero o falso','True'],
+  ]},
+  {t:'p',html:'La orden <code class="en-linea">type</code> te dice de qué tipo es algo. Te va a servir muchísimo cuando algo no funcione y no entiendas por qué.'},
+  {t:'codigo',titulo:'Ver el tipo de cada cosa',ejecutable:true,py:'print(type("Mascarilla Oro"))\nprint(type(40))\nprint(type(89.5))\nprint(type(True))'},
+  {t:'nota',html:'<b>Ojo con los booleanos:</b> se escriben <code class="en-linea">True</code> y <code class="en-linea">False</code>, con mayúscula al inicio y en inglés. Si escribes <code class="en-linea">true</code> en minúscula, Python no lo reconoce y da error.'},
+  {t:'h',txt:'El error de tipos más común de todos'},
+  {t:'p',html:'Python no deja sumar un texto con un número, porque no sabría qué hacer. Ejecuta esto y lee el error con calma.'},
+  {t:'codigo',titulo:'Sumar peras con manzanas',ejecutable:true,esperaError:true,py:'precio = 89.0\nprint("El precio es: " + precio)'},
+  {t:'p',html:'Dice <b>TypeError</b>, o sea "error de tipo": no puede pegar texto con un número. Hay dos formas de arreglarlo y las dos se usan:'},
+  {t:'codigo',titulo:'Las dos soluciones',ejecutable:true,py:'precio = 89.0\n\n# 1. Convertir el numero a texto con str()\nprint("El precio es: " + str(precio))\n\n# 2. Dejar que print los separe con una coma\nprint("El precio es:", precio)'},
+  {t:'nota',estilo:'rosa',html:'La segunda forma es más cómoda y es la que vas a usar casi siempre. En el módulo 3 verás una tercera todavía mejor, que es la favorita de todo el mundo.'},
+  {t:'h',txt:'Cómo nombrar tus variables'},
+  {t:'lista',items:[
+    'Todo en minúsculas y con guion bajo entre palabras: <code class="en-linea">precio_con_igv</code>. Eso se llama snake_case y es la costumbre en Python.',
+    'Que el nombre diga qué guarda. <code class="en-linea">precio</code> es bueno, <code class="en-linea">x</code> no.',
+    'No puede empezar con número ni llevar espacios ni tildes.',
+    'Evita nombres de órdenes de Python, como <code class="en-linea">print</code>, <code class="en-linea">list</code> o <code class="en-linea">sum</code>. Si los usas, pisas la orden y después deja de funcionar.'
+  ]}
+ ],
+ quiz:[
+  {p:'¿Qué hace exactamente <code class="en-linea">precio = 89.0</code>?',
+   ops:['Pregunta si precio vale 89','Guarda el valor 89.0 en una caja llamada precio','Compara dos valores','Muestra 89 en pantalla'],ok:1,
+   exp:'Un solo = guarda. Para comparar se usan dos (==), que verás en el módulo 7.'},
+  {p:'¿Por qué <code class="en-linea">"El precio es: " + 89.0</code> da error?',
+   ops:['Porque falta un print','Porque no se puede pegar texto con un número directamente','Porque 89.0 es muy grande','Porque falta un punto y coma'],ok:1,
+   exp:'Es un TypeError. El signo + sirve para pegar textos entre sí o sumar números entre sí, pero no para mezclar los dos.'},
+  {p:'¿Cuál de estos nombres de variable es el mejor?',
+   ops:['x','PrecioConIGV','precio_con_igv','2precio'],ok:2,
+   exp:'En Python se estila snake_case: minúsculas y guion bajo. El último además da error, porque ningún nombre puede empezar con un número.'}
+ ],
+ ejercicios:[
+  {id:'m2e1',consigna:'Crea una variable llamada producto que guarde el texto Mascarilla Oro, y otra llamada precio que guarde el número 120.0. Después muéstralas en dos líneas separadas, primero el producto y después el precio.',
+   pista:'Primero las dos asignaciones con =, después dos print. Recuerda que el texto va con comillas y el número sin ellas.',
+   sintaxis:'nombre = valor\nprint(nombre)',
+   solucion:'producto = "Mascarilla Oro"\nprecio = 120.0\nprint(producto)\nprint(precio)',inicial:''},
+  {id:'m2e2',consigna:'Guarda el número 12 en una variable llamada stock y muestra en una sola línea el texto: Quedan 12 unidades. Usa la variable, no escribas el 12 dentro del texto.',
+   pista:'Dentro del print puedes poner varias cosas separadas por comas, y Python las muestra una tras otra con un espacio en medio.',
+   sintaxis:'print("texto", variable, "mas texto")',
+   solucion:'stock = 12\nprint("Quedan", stock, "unidades")',inicial:''},
+  {id:'m2e3',consigna:'Muestra el tipo de estos tres valores, cada uno en su línea y en este orden: el texto "glow", el número 7 y el valor True.',
+   pista:'La orden type va dentro del print, así: print(type(valor)).',
+   sintaxis:'print(type(valor))',
+   solucion:'print(type("glow"))\nprint(type(7))\nprint(type(True))',inicial:''}
+ ]
+},
+{
+ id:'m3', nivel:'Primeros pasos', titulo:'Texto: unir, cortar y dar formato',
+ meta:'Casi todo dato real llega como texto sucio. Aquí aprendes a limpiarlo y a armar frases con tus variables adentro.',
+ bloques:[
+  {t:'p',html:'Un texto en Python se llama <b>string</b> y va entre comillas. Pueden ser dobles o simples, da igual, pero hay que abrir y cerrar con las mismas.'},
+  {t:'h',txt:'f-strings: la forma cómoda de armar frases'},
+  {t:'p',html:'En el módulo anterior pegaste texto y números con comas. Hay una forma mejor: pones una <code class="en-linea">f</code> antes de la comilla y, dentro del texto, metes tus variables entre llaves <code class="en-linea">{ }</code>.'},
+  {t:'codigo',titulo:'Comparando las tres formas',ejecutable:true,py:'producto = "Serum Vitamina C"\nprecio = 89.0\n\nprint("El " + producto + " cuesta " + str(precio))\nprint("El", producto, "cuesta", precio)\nprint(f"El {producto} cuesta {precio}")'},
+  {t:'p',html:'Las tres sacan casi lo mismo, pero la tercera se lee como una frase normal y no se te pierde ningún espacio. <b>Usa siempre f-strings.</b> Es lo que vas a ver en cualquier código profesional.'},
+  {t:'nota',html:'La <code class="en-linea">f</code> va <b>pegada a la comilla</b>, no suelta: <code class="en-linea">f"hola"</code>. Si se te olvida, Python no da error, simplemente muestra las llaves tal cual, y ahí te das cuenta.'},
+  {t:'h',txt:'Dar formato a los números'},
+  {t:'p',html:'Dentro de las llaves puedes pedir cuántos decimales quieres, con <code class="en-linea">:.2f</code> para dos decimales. Esto te va a salvar los reportes. También puedes pedir un ancho: <code class="en-linea">{nombre:12}</code> rellena con espacios hasta 12 caracteres, para que las columnas queden alineadas.'},
+  {t:'codigo',titulo:'Dos decimales siempre',ejecutable:true,py:'precio = 65.5\ncon_igv = precio * 1.18\n\nprint(f"Sin formato: {con_igv}")\nprint(f"Con formato: S/ {con_igv:.2f}")'},
+  {t:'p',html:'Mira la primera línea: <code class="en-linea">77.28999999999999</code>. Eso no es un error tuyo ni de Python, es cómo las computadoras guardan los decimales por dentro. Pero nadie quiere ver eso en un reporte, y para eso está el <code class="en-linea">:.2f</code>.'},
+  {t:'h',txt:'Órdenes para limpiar texto'},
+  {t:'p',html:'El texto trae órdenes pegadas que se usan con un punto después de la variable. Se llaman <b>métodos</b>, que es solo una palabra elegante para "orden que pertenece a ese valor".'},
+  {t:'tabla',cols:['Método','Qué hace','Ejemplo'],filas:[
+    ['.upper()','todo a MAYÚSCULAS','"serum".upper() da "SERUM"'],
+    ['.lower()','todo a minúsculas','"SERUM".lower() da "serum"'],
+    ['.strip()','quita espacios sobrantes de los bordes','" serum ".strip() da "serum"'],
+    ['.replace(a, b)','cambia una parte por otra','"serum".replace("s", "S")'],
+    ['.title()','Primera Letra De Cada Palabra','"mascarilla oro".title()'],
+    ['len(texto)','cuántos caracteres tiene','len("serum") da 5'],
+  ]},
+  {t:'codigo',titulo:'Limpiar un dato sucio',ejecutable:true,py:'sucio = "   SERUM vitamina C   "\n\nlimpio = sucio.strip()\nprint(f"Sin espacios: [{limpio}]")\n\nbonito = limpio.lower().title()\nprint(f"Presentable: [{bonito}]")\nprint(f"Tiene {len(bonito)} caracteres")'},
+  {t:'nota',estilo:'rosa',html:'Fíjate en <code class="en-linea">limpio.lower().title()</code>: se pueden encadenar. Primero baja todo a minúsculas y <i>sobre ese resultado</i> aplica el título. Se lee de izquierda a derecha, como una receta.'},
+  {t:'nota',html:'<b>Importante:</b> estos métodos <b>no cambian</b> la variable original, devuelven uno nuevo. Si quieres conservar el cambio, tienes que guardarlo: <code class="en-linea">limpio = sucio.strip()</code>. Escribir solo <code class="en-linea">sucio.strip()</code> no hace nada visible.'},
+  {t:'h',txt:'Cortar un pedazo de texto'},
+  {t:'p',html:'Cada letra tiene una posición, y <b>se empieza a contar desde cero</b>. Esto confunde a todo el mundo al principio, y es la causa de la mitad de los errores de las primeras semanas.'},
+  {t:'widget',w:'posiciones'},
+  {t:'codigo',titulo:'Cortar por posiciones',ejecutable:true,py:'texto = "Mascarilla Oro"\n\nprint(texto[0])      # la primera letra\nprint(texto[0:10])   # desde la 0 hasta antes de la 10\nprint(texto[11:])    # desde la 11 hasta el final\nprint(texto[-3:])    # las ultimas 3'},
+  {t:'p',html:'La regla que hay que memorizar: <b>el primer número se incluye, el segundo no</b>. Por eso <code class="en-linea">[0:10]</code> te da 10 caracteres, de la posición 0 a la 9.'}
+ ],
+ quiz:[
+  {p:'¿Cuál arma la frase correctamente?',
+   ops:['print("Cuesta" + precio)','print(f"Cuesta {precio}")','print("Cuesta {precio}")','print(f"Cuesta precio")'],ok:1,
+   exp:'La primera da TypeError. La tercera no tiene la f, así que muestra las llaves tal cual. La cuarta muestra la palabra precio en vez del valor.'},
+  {p:'Tienes <code class="en-linea">nombre = " glow "</code> y escribes <code class="en-linea">nombre.strip()</code> en una línea sola. ¿Qué pasa con la variable nombre?',
+   ops:['Queda limpia, sin espacios','Sigue igual, con los espacios','Da error','Se borra'],ok:1,
+   exp:'Los métodos de texto devuelven un valor nuevo y no modifican el original. Hay que guardarlo con nombre = nombre.strip().'},
+  {p:'En <code class="en-linea">"Mascarilla"[0:4]</code>, ¿qué sale?',
+   ops:['"Masc"','"Masca"','"ascar"','"M"'],ok:0,
+   exp:'Empieza en la 0 incluida y termina antes de la 4, así que toma las posiciones 0, 1, 2 y 3: M, a, s, c.'}
+ ],
+ ejercicios:[
+  {id:'m3e1',consigna:'Guarda el texto Mascarilla Oro en una variable llamada producto y el número 120.0 en una llamada precio. Usando un f-string, muestra exactamente: La Mascarilla Oro cuesta S/ 120.00',
+   pista:'Necesitas dos llaves dentro del texto, y en la del precio pide dos decimales con :.2f',
+   sintaxis:'print(f"texto {variable} texto {otra:.2f}")',
+   solucion:'producto = "Mascarilla Oro"\nprecio = 120.0\nprint(f"La {producto} cuesta S/ {precio:.2f}")',inicial:''},
+  {id:'m3e2',consigna:'Te llega este dato sucio: "   ACEITE rosa mosqueta   ". Límpialo (sin espacios sobrantes y con Cada Palabra En Mayuscula) y muéstralo. Debe salir: Aceite Rosa Mosqueta',
+   pista:'Son tres pasos encadenados: quitar espacios, bajar todo a minúsculas y poner mayúscula inicial en cada palabra.',
+   sintaxis:'resultado = texto.strip().lower().title()',
+   solucion:'sucio = "   ACEITE rosa mosqueta   "\nlimpio = sucio.strip().lower().title()\nprint(limpio)',inicial:'sucio = "   ACEITE rosa mosqueta   "\n'},
+  {id:'m3e3',consigna:'Guarda el texto Protector Solar FPS50 en una variable y muestra dos líneas: primero cuántos caracteres tiene (solo el número) y después sus primeras 9 letras.',
+   pista:'Para contar usa len. Para las primeras 9 letras, corta desde la posición 0 hasta antes de la 9.',
+   sintaxis:'print(len(texto))\nprint(texto[0:9])',
+   solucion:'texto = "Protector Solar FPS50"\nprint(len(texto))\nprint(texto[0:9])',inicial:''}
+ ]
+},
+{
+ id:'m4', nivel:'Primeros pasos', titulo:'Números y cuentas',
+ meta:'Operaciones, redondeo y las dos divisiones de Python. Corto, pero con una trampa que aparece en todas las entrevistas.',
+ bloques:[
+  {t:'p',html:'Python hace cuentas tal como las escribirías a mano, respetando el orden de siempre: primero lo que está entre paréntesis, luego multiplicar y dividir, y al final sumar y restar.'},
+  {t:'tabla',cols:['Operador','Qué hace','Ejemplo'],filas:[
+    ['+ - * /','sumar, restar, multiplicar, dividir','89 * 2 da 178'],
+    ['**','elevar a una potencia','2 ** 3 da 8'],
+    ['//','división entera (sin decimales)','7 // 2 da 3'],
+    ['%','el resto de una división','7 % 2 da 1'],
+  ]},
+  {t:'codigo',titulo:'Las cuentas de la tienda',ejecutable:true,py:'precio = 89.0\ncantidad = 3\n\nsubtotal = precio * cantidad\nigv = subtotal * 0.18\ntotal = subtotal + igv\n\nprint(f"Subtotal: S/ {subtotal:.2f}")\nprint(f"IGV:      S/ {igv:.2f}")\nprint(f"Total:    S/ {total:.2f}")'},
+  {t:'h',txt:'Las dos divisiones'},
+  {t:'p',html:'Esta es la trampa. La división normal <code class="en-linea">/</code> siempre devuelve decimales, aunque el resultado sea exacto. La división entera <code class="en-linea">//</code> corta los decimales y se queda solo con la parte de adelante.'},
+  {t:'codigo',titulo:'Compara las dos',ejecutable:true,py:'print(10 / 2)    # division normal\nprint(10 // 2)   # division entera\nprint(7 / 2)\nprint(7 // 2)\nprint(7 % 2)     # el resto'},
+  {t:'nota',estilo:'rosa',html:'Fíjate en que <code class="en-linea">10 / 2</code> da <b>5.0</b> y no 5. Esa división siempre produce un float, aunque la cuenta sea redonda. No es un error, es como funciona.'},
+  {t:'p',html:'El resto <code class="en-linea">%</code> parece inútil ahora pero se usa muchísimo para una cosa: saber si un número es par. Si <code class="en-linea">numero % 2</code> da 0, es par.'},
+  {t:'h',txt:'Redondear'},
+  {t:'codigo',titulo:'round para los reportes',ejecutable:true,py:'promedio = 77.15384615\n\nprint(round(promedio))        # sin decimales\nprint(round(promedio, 2))     # con dos decimales\nprint(round(promedio, 1))     # con uno'},
+  {t:'nota',html:'<b>Cuidado con los decimales de la computadora:</b> si ejecutas <code class="en-linea">0.1 + 0.2</code> te sale 0.30000000000000004. No es un error de Python, es cómo las computadoras guardan los decimales. Por eso en los reportes siempre se redondea antes de mostrar.'},
+  {t:'codigo',titulo:'Compruébalo tú misma',ejecutable:true,py:'print(0.1 + 0.2)\nprint(round(0.1 + 0.2, 2))'},
+  {t:'h',txt:'Convertir entre tipos'},
+  {t:'p',html:'Las órdenes <code class="en-linea">int()</code>, <code class="en-linea">float()</code> y <code class="en-linea">str()</code> pasan un valor de un tipo a otro. Las vas a usar sobre todo cuando leas datos de un archivo, porque ahí todo llega como texto.'},
+  {t:'codigo',titulo:'De texto a número y al revés',ejecutable:true,py:'texto = "89"\nnumero = int(texto)\n\nprint(numero + 1)\nprint(float("89.5") * 2)\nprint("El precio es " + str(89))'},
+  {t:'nota',html:'<code class="en-linea">int()</code> sobre un decimal <b>no redondea, corta</b>: <code class="en-linea">int(89.9)</code> da 89, no 90. Si quieres redondear de verdad, usa <code class="en-linea">round()</code>.'}
+ ],
+ quiz:[
+  {p:'¿Cuánto da <code class="en-linea">10 / 2</code> en Python?',
+   ops:['5','5.0','"5"','Error'],ok:1,
+   exp:'La división normal siempre devuelve un float, aunque la cuenta sea exacta. Para obtener el entero 5 usarías 10 // 2.'},
+  {p:'¿Cuánto da <code class="en-linea">int(89.9)</code>?',
+   ops:['90','89','89.9','Error'],ok:1,
+   exp:'int() corta los decimales, no redondea. Para obtener 90 necesitas round(89.9).'},
+  {p:'Quieres saber si el número guardado en <code class="en-linea">n</code> es par. ¿Qué calculas?',
+   ops:['n / 2','n // 2','n % 2','n ** 2'],ok:2,
+   exp:'El resto de dividir entre 2. Si da 0, el número es par; si da 1, es impar.'}
+ ],
+ ejercicios:[
+  {id:'m4e1',consigna:'El Serum Vitamina C cuesta 89.0 y una clienta lleva 3. Calcula el subtotal y muéstralo así, con dos decimales: Subtotal: S/ 267.00',
+   pista:'Multiplica precio por cantidad, guárdalo en una variable y muéstralo con un f-string pidiendo dos decimales.',
+   sintaxis:'print(f"Subtotal: S/ {variable:.2f}")',
+   solucion:'precio = 89.0\ncantidad = 3\nsubtotal = precio * cantidad\nprint(f"Subtotal: S/ {subtotal:.2f}")',inicial:''},
+  {id:'m4e2',consigna:'La Mascarilla Oro cuesta 120.0 y está con 25% de descuento. Muestra el precio final con dos decimales, así: Precio final: S/ 90.00',
+   pista:'Si el descuento es del 25%, pagas el 75%, o sea el precio multiplicado por 0.75.',
+   sintaxis:'final = precio * 0.75',
+   solucion:'precio = 120.0\nfinal = precio * 0.75\nprint(f"Precio final: S/ {final:.2f}")',inicial:''},
+  {id:'m4e3',consigna:'Tienes 17 productos y quieres empacarlos en cajas de 5. Muestra dos líneas: cuántas cajas llenas salen y cuántos productos sobran. Debe decir: Cajas llenas: 3 y en la siguiente Sobran: 2',
+   pista:'Las cajas llenas son una división entera. Lo que sobra es el resto.',
+   sintaxis:'cajas = total // porCaja\nsobran = total % porCaja',
+   solucion:'total = 17\npor_caja = 5\nprint("Cajas llenas:", total // por_caja)\nprint("Sobran:", total % por_caja)',inicial:''}
+ ]
+},
+{
+ id:'m5', nivel:'Guardar muchas cosas', titulo:'Listas',
+ meta:'Una caja con muchas cosas adentro, en orden. Es la estructura que más vas a usar, y la puerta de entrada a pandas.',
+ bloques:[
+  {t:'p',html:'Hasta ahora cada variable guardaba un solo valor. Una <b>lista</b> guarda muchos, en orden, dentro de corchetes <code class="en-linea">[ ]</code> y separados por comas.'},
+  {t:'codigo',titulo:'Tu primera lista',ejecutable:true,py:'categorias = ["serum", "crema", "limpieza", "aceite"]\n\nprint(categorias)\nprint(len(categorias))'},
+  {t:'p',html:'<code class="en-linea">len()</code> te dice cuántos elementos tiene. La misma orden que usabas para contar letras sirve para contar elementos de una lista.'},
+  {t:'h',txt:'Sacar un elemento: las posiciones empiezan en cero'},
+  {t:'p',html:'Igual que con el texto, cada elemento tiene una posición y <b>la primera es la cero</b>. Es la fuente número uno de errores al principio, así que vale la pena verlo con calma.'},
+  {t:'widget',w:'lista'},
+  {t:'codigo',titulo:'Entrar por posición',ejecutable:true,py:'categorias = ["serum", "crema", "limpieza", "aceite"]\n\nprint(categorias[0])    # la primera\nprint(categorias[2])    # la tercera\nprint(categorias[-1])   # la ultima\nprint(categorias[1:3])  # de la 1 hasta antes de la 3'},
+  {t:'nota',estilo:'rosa',html:'<b>El truco de los negativos:</b> <code class="en-linea">[-1]</code> es siempre el último, <code class="en-linea">[-2]</code> el penúltimo. Así no tienes que calcular el largo de la lista para llegar al final.'},
+  {t:'h',txt:'El error que te va a pasar hoy mismo'},
+  {t:'p',html:'Una lista de 4 elementos tiene posiciones 0, 1, 2 y 3. <b>No existe la posición 4.</b> Ejecuta esto y lee el error.'},
+  {t:'codigo',titulo:'Pedir algo que no existe',ejecutable:true,esperaError:true,py:'categorias = ["serum", "crema", "limpieza", "aceite"]\nprint(categorias[4])'},
+  {t:'p',html:'Dice <b>IndexError: list index out of range</b>, o sea "te pasaste del final de la lista". Cuando lo veas, cuenta los elementos y recuerda que la última posición es siempre <code class="en-linea">len(lista) - 1</code>.'},
+  {t:'h',txt:'Cambiar y agregar'},
+  {t:'codigo',titulo:'Las listas sí se modifican',ejecutable:true,py:'categorias = ["serum", "crema", "limpieza"]\n\ncategorias.append("aceite")      # agrega al final\nprint(categorias)\n\ncategorias[0] = "serums"         # reemplaza la posicion 0\nprint(categorias)\n\ncategorias.remove("crema")       # quita ese valor\nprint(categorias)'},
+  {t:'nota',html:'Esto es distinto del texto. <code class="en-linea">.append()</code> <b>sí modifica</b> la lista original, no devuelve una nueva. Por eso se escribe solo <code class="en-linea">categorias.append("aceite")</code> y no <code class="en-linea">categorias = categorias.append(...)</code>, que de hecho te rompería la lista.'},
+  {t:'h',txt:'Ordenar y resumir'},
+  {t:'p',html:'Estas cuatro órdenes son las que más vas a usar sobre listas de números. Acuérdate de ellas, porque en pandas existen con el mismo nombre. Para practicar usamos la lista precios, que ya viene cargada con los 10 precios de Glow Lab. Puedes verla con print(precios).'},
+  {t:'codigo',titulo:'Las cuentas de siempre',ejecutable:true,py:'print(precios)\nprint(f"Cuantos: {len(precios)}")\nprint(f"Suma:    {sum(precios)}")\nprint(f"Minimo:  {min(precios)}")\nprint(f"Maximo:  {max(precios)}")\nprint(f"Promedio: {sum(precios) / len(precios):.2f}")'},
+  {t:'p',html:'Fíjate en que usé <code class="en-linea">precios</code> sin crearla: viene con los datos de Glow Lab que ya están cargados. El promedio no tiene orden propia, se calcula como lo harías a mano: suma dividida entre cantidad.'},
+  {t:'codigo',titulo:'Ordenar sin dañar el original',ejecutable:true,py:'de_menor_a_mayor = sorted(precios)\nprint(de_menor_a_mayor)\n\nde_mayor_a_menor = sorted(precios, reverse=True)\nprint(de_mayor_a_menor)\n\nprint("La original no cambio:")\nprint(precios)'},
+  {t:'nota',estilo:'rosa',html:'<code class="en-linea">sorted()</code> devuelve una lista nueva y deja la original en paz. Existe también <code class="en-linea">precios.sort()</code>, que ordena la original para siempre. Usa <code class="en-linea">sorted()</code> salvo que de verdad quieras perder el orden original.'}
+ ],
+ quiz:[
+  {p:'<code class="en-linea">colores = ["rosa", "dorado", "blanco"]</code>. ¿Qué devuelve <code class="en-linea">colores[1]</code>?',
+   ops:['"rosa"','"dorado"','"blanco"','Error'],ok:1,
+   exp:'La posición 0 es "rosa", así que la 1 es "dorado". Siempre se cuenta desde cero.'},
+  {p:'Esa misma lista de 3 colores, ¿qué pasa con <code class="en-linea">colores[3]</code>?',
+   ops:['Devuelve "blanco"','Devuelve None','Da IndexError','Devuelve una lista vacía'],ok:2,
+   exp:'Las posiciones válidas son 0, 1 y 2. La 3 está fuera de rango y Python avisa con un IndexError.'},
+  {p:'¿Cuál es la diferencia entre <code class="en-linea">sorted(precios)</code> y <code class="en-linea">precios.sort()</code>?',
+   ops:['Ninguna','sorted devuelve una lista nueva; .sort() modifica la original','sorted es más rápido','.sort() solo sirve con texto'],ok:1,
+   exp:'Es la misma distinción que con los métodos de texto: unos devuelven algo nuevo y otros modifican en el sitio.'}
+ ],
+ ejercicios:[
+  {id:'m5e1',consigna:'Crea una lista llamada mis_favoritos con estos tres textos, en este orden: Serum Vitamina C, Mascarilla Oro, Tonico Rosas. Muestra la lista completa y después, en otra línea, cuántos elementos tiene.',
+   pista:'Los corchetes abren y cierran la lista, y los elementos van separados por comas. Para contar usa len.',
+   sintaxis:'mi_lista = ["a", "b", "c"]\nprint(mi_lista)\nprint(len(mi_lista))',
+   solucion:'mis_favoritos = ["Serum Vitamina C", "Mascarilla Oro", "Tonico Rosas"]\nprint(mis_favoritos)\nprint(len(mis_favoritos))',inicial:''},
+  {id:'m5e2',consigna:'Usando la lista nombres_productos que ya viene cargada, muestra en tres líneas: el primer producto, el último, y los tres primeros.',
+   pista:'Para el último te conviene el truco del número negativo. Para los tres primeros, corta desde la posición 0 hasta antes de la 3.',
+   sintaxis:'print(lista[0])\nprint(lista[-1])\nprint(lista[0:3])',
+   solucion:'print(nombres_productos[0])\nprint(nombres_productos[-1])\nprint(nombres_productos[0:3])',inicial:''},
+  {id:'m5e3',consigna:'Con la lista precios que ya viene cargada, muestra el precio más caro, el más barato y el promedio redondeado a dos decimales, cada uno en su línea y en ese orden.',
+   pista:'Para los dos primeros hay órdenes directas. El promedio se calcula sumando y dividiendo entre la cantidad.',
+   sintaxis:'print(max(lista))\nprint(min(lista))\nprint(round(sum(lista) / len(lista), 2))',
+   solucion:'print(max(precios))\nprint(min(precios))\nprint(round(sum(precios) / len(precios), 2))',inicial:''}
+ ]
+},
+{
+ id:'m6', nivel:'Guardar muchas cosas', titulo:'Diccionarios',
+ meta:'Si la lista guarda cosas por posición, el diccionario las guarda por nombre. Es exactamente una fila de una tabla, y por eso importa tanto.',
+ bloques:[
+  {t:'p',html:'En una lista, para sacar algo necesitas saber en qué posición está. Eso funciona para cosas del mismo tipo, pero no sirve para describir <i>un</i> producto, donde cada dato significa algo distinto.'},
+  {t:'p',html:'Un <b>diccionario</b> guarda pares de <b>clave: valor</b>, entre llaves <code class="en-linea">{ }</code>. En vez de pedir "la posición 2", pides "el precio".'},
+  {t:'codigo',titulo:'Un producto completo',ejecutable:true,py:'producto = {\n    "nombre": "Serum Vitamina C",\n    "categoria": "serum",\n    "precio": 89.0,\n    "stock": 40,\n}\n\nprint(producto)\nprint(producto["nombre"])\nprint(producto["precio"])'},
+  {t:'nota',estilo:'rosa',html:'<b>Esto es una fila de una tabla.</b> Las claves son los nombres de las columnas y los valores son los datos de esa fila. Cuando llegues a pandas, un DataFrame es básicamente una lista de diccionarios como este, bien ordenada.'},
+  {t:'h',txt:'Leer, cambiar y agregar'},
+  {t:'codigo',titulo:'Los diccionarios se modifican',ejecutable:true,py:'producto = {"nombre": "Serum Vitamina C", "precio": 89.0}\n\nproducto["precio"] = 79.0          # cambia un valor que ya existe\nproducto["en_oferta"] = True       # crea una clave nueva\n\nprint(producto)'},
+  {t:'p',html:'La misma instrucción sirve para cambiar y para crear: si la clave ya existe la reemplaza, y si no existe la agrega. Python no pregunta ni avisa.'},
+  {t:'h',txt:'La clave que no existe'},
+  {t:'codigo',titulo:'Otro error para conocer',ejecutable:true,esperaError:true,py:'producto = {"nombre": "Serum Vitamina C", "precio": 89.0}\nprint(producto["descuento"])'},
+  {t:'p',html:'<b>KeyError</b> quiere decir "esa clave no está". Para evitarlo cuando no estás segura, existe <code class="en-linea">.get()</code>, que en vez de romperse devuelve un valor de respaldo.'},
+  {t:'codigo',titulo:'get: pedir sin romper nada',ejecutable:true,py:'producto = {"nombre": "Serum Vitamina C", "precio": 89.0}\n\nprint(producto.get("descuento"))            # no existe: devuelve None\nprint(producto.get("descuento", 0))         # no existe: devuelve 0\nprint(producto.get("precio", 0))            # si existe: devuelve 89.0'},
+  {t:'nota',html:'<code class="en-linea">None</code> es el valor que Python usa para decir "aquí no hay nada". No es cero ni texto vacío: es la ausencia de dato. En los datos reales lo vas a ver constantemente, en las celdas que nadie llenó.'},
+  {t:'h',txt:'Ver las claves y los valores'},
+  {t:'codigo',titulo:'Qué tiene adentro',ejecutable:true,py:'producto = {"nombre": "Mascarilla Oro", "precio": 120.0, "stock": 12}\n\nprint(list(producto.keys()))     # los nombres de las columnas\nprint(list(producto.values()))   # los datos'},
+  {t:'p',html:'Si quieres preguntar si una clave existe, usa <code class="en-linea">in</code>, igual que con las listas. <code class="en-linea">"descuento" in producto</code> da True o False.'},
+  {t:'p',html:'Y si quieres recorrer clave y valor juntos, usa <code class="en-linea">.items()</code>. Te entrega cada par (clave, valor) en cada vuelta, y el for los separa en dos variables.'},
+  {t:'codigo',titulo:'Recorrer clave y valor',ejecutable:true,py:'producto = {"nombre": "Serum Vitamina C", "precio": 89.0, "stock": 40}\n\nprint("descuento" in producto)\nprint("precio" in producto)\n\nfor clave, valor in producto.items():\n    print(f"{clave}: {valor}")'},
+  {t:'h',txt:'La estructura que lo cambia todo: lista de diccionarios'},
+  {t:'p',html:'Si un diccionario es una fila, una <b>lista de diccionarios</b> es una tabla entera. Y eso es exactamente lo que es <code class="en-linea">productos</code>, los datos que vienen cargados en esta guía.'},
+  {t:'codigo',titulo:'Una tabla de verdad',ejecutable:true,py:'print(f"La tabla tiene {len(productos)} filas")\n\nprimera_fila = productos[0]\nprint(primera_fila)\n\nprint(primera_fila["nombre"])\nprint(productos[5]["nombre"])     # fila 5, columna nombre'},
+  {t:'p',html:'Lee con calma <code class="en-linea">productos[5]["nombre"]</code>: primero <code class="en-linea">[5]</code> saca la fila 6 de la tabla (recuerda, se cuenta desde cero), y sobre esa fila <code class="en-linea">["nombre"]</code> saca su columna nombre. Se lee de izquierda a derecha, un paso a la vez.'},
+  {t:'widget',w:'tabla'}
+ ],
+ quiz:[
+  {p:'¿Cuál es la diferencia principal entre una lista y un diccionario?',
+   ops:['El diccionario es más rápido','En la lista sacas cosas por posición; en el diccionario, por nombre','El diccionario solo guarda texto','No hay diferencia'],ok:1,
+   exp:'Por eso el diccionario sirve para describir una cosa con varios atributos, y la lista para juntar varias cosas parecidas.'},
+  {p:'Pides <code class="en-linea">producto["color"]</code> y esa clave no existe. ¿Qué pasa?',
+   ops:['Devuelve None','Devuelve una cadena vacía','Da KeyError y el programa se detiene','Crea la clave'],ok:2,
+   exp:'Con corchetes, la clave ausente rompe el programa. Si quieres un valor de respaldo sin que se rompa, usa .get().'},
+  {p:'¿Qué saca <code class="en-linea">productos[0]["precio"]</code>?',
+   ops:['Todos los precios','El precio del primer producto','El producto número 0 completo','Error'],ok:1,
+   exp:'Primero toma la fila 0 (el primer producto) y después, de esa fila, la columna precio.'}
+ ],
+ ejercicios:[
+  {id:'m6e1',consigna:'Crea un diccionario llamado clienta con tres claves: nombre con el valor Valeria Rios, ciudad con Lima y compras con el número 5. Muéstralo completo y después, en otra línea, solo su ciudad.',
+   pista:'Las llaves abren el diccionario, y cada par va como "clave": valor, separados por comas.',
+   sintaxis:'d = {"clave": valor, "otra": valor}\nprint(d)\nprint(d["clave"])',
+   solucion:'clienta = {"nombre": "Valeria Rios", "ciudad": "Lima", "compras": 5}\nprint(clienta)\nprint(clienta["ciudad"])',inicial:''},
+  {id:'m6e2',consigna:'Usando los datos cargados, muestra en tres líneas: el nombre del tercer producto de la lista, su precio, y su stock.',
+   pista:'El tercero está en la posición 2, porque se cuenta desde cero. Después de sacar la fila, pide cada columna por su nombre.',
+   sintaxis:'print(productos[2]["columna"])',
+   solucion:'print(productos[2]["nombre"])\nprint(productos[2]["precio"])\nprint(productos[2]["stock"])',inicial:''},
+  {id:'m6e3',consigna:'Toma el último producto de la lista productos y muestra una sola línea con este formato exacto: Aceite Rosa Mosqueta cuesta S/ 110.00 y quedan 9',
+   pista:'Para el último usa el truco del índice negativo. Arma la frase con un f-string y pide dos decimales en el precio.',
+   sintaxis:'p = lista[-1]\nprint(f"{p[\'clave\']} ... {p[\'otra\']:.2f} ...")',
+   solucion:'p = productos[-1]\nprint(f"{p[\'nombre\']} cuesta S/ {p[\'precio\']:.2f} y quedan {p[\'stock\']}")',inicial:''}
+ ]
+},
+{
+ id:'m7', nivel:'Tomar decisiones', titulo:'if: que el código decida',
+ meta:'Hasta ahora tu código hacía siempre lo mismo. Con if empieza a reaccionar a los datos.',
+ bloques:[
+  {t:'p',html:'Un <code class="en-linea">if</code> ejecuta unas líneas <b>solo si</b> se cumple una condición. Si no se cumple, Python se las salta como si no existieran.'},
+  {t:'codigo',titulo:'Tu primera decisión',ejecutable:true,py:'stock = 9\n\nif stock < 20:\n    print("Hay que reponer")\n\nprint("Esta linea sale siempre")'},
+  {t:'h',txt:'Los dos puntos y la sangría'},
+  {t:'p',html:'Fíjate en dos detalles que en Python no son decorativos, son obligatorios:'},
+  {t:'lista',num:true,items:[
+    'La línea del <code class="en-linea">if</code> termina en <b>dos puntos</b>.',
+    'Lo que va adentro lleva <b>4 espacios</b> al inicio. Esa sangría es la que le dice a Python qué pertenece al if y qué no.'
+  ]},
+  {t:'p',html:'En otros lenguajes se usan llaves para marcar eso; en Python se usa el espacio en blanco. Es la razón por la que el código de Python se ve tan ordenado, y también la razón de un error muy común.'},
+  {t:'codigo',titulo:'Sangría olvidada',ejecutable:true,esperaError:true,py:'stock = 9\n\nif stock < 20:\nprint("Hay que reponer")'},
+  {t:'p',html:'<b>IndentationError</b> quiere decir "error de sangría": abriste un if con dos puntos y la línea siguiente no está corrida hacia adentro. Pon 4 espacios y listo.'},
+  {t:'h',txt:'Comparar: el doble igual'},
+  {t:'tabla',cols:['Operador','Significa','Ejemplo'],filas:[
+    ['==','es igual a','categoria == "serum"'],
+    ['!=','es distinto de','stock != 0'],
+    ['&gt; &lt; &gt;= &lt;=','mayor, menor...','precio >= 100'],
+    ['in','está dentro de','"Oro" in nombre'],
+    ['not in','no está dentro de','"gel" not in nombre'],
+  ]},
+  {t:'nota',html:'<b>Vacío o no existe:</b> para preguntar si algo es <code class="en-linea">None</code> (no hay dato), se usa <code class="en-linea">is</code>, no <code class="en-linea">==</code>: <code class="en-linea">if descuento is None:</code>. Y <code class="en-linea">is not None</code> es lo contrario: "sí tiene algo".'},
+  {t:'nota',estilo:'rosa',html:'<b>Un igual guarda, dos iguales comparan.</b> <code class="en-linea">precio = 89</code> mete 89 en la caja; <code class="en-linea">precio == 89</code> pregunta si ya vale 89 y responde True o False. Confundirlos es el error clásico de la primera semana, y a todo el mundo le pasa.'},
+  {t:'h',txt:'elif y else: los otros caminos'},
+  {t:'p',html:'<code class="en-linea">elif</code> es "si no, prueba con esto otro" y <code class="en-linea">else</code> es "si nada de lo anterior se cumplió, haz esto". Python los revisa en orden y se queda con el primero que sea verdadero.'},
+  {t:'codigo',titulo:'Clasificar por precio',ejecutable:true,py:'precio = 89.0\n\nif precio >= 100:\n    categoria = "lujo"\nelif precio >= 60:\n    categoria = "medio"\nelse:\n    categoria = "accesible"\n\nprint(f"Un producto de S/ {precio:.2f} es {categoria}")'},
+  {t:'nota',html:'<b>El orden importa.</b> Si pusieras la condición de 60 antes que la de 100, los productos caros caerían en "medio" y nunca llegarían a "lujo", porque Python se queda con la primera que se cumple. Escribe siempre de la condición más exigente a la más general.'},
+  {t:'h',txt:'Juntar condiciones: and, or, not'},
+  {t:'codigo',titulo:'Varias condiciones a la vez',ejecutable:true,py:'precio = 110.0\nstock = 9\n\nif precio > 100 and stock < 10:\n    print("Caro y casi agotado: reponer urgente")\n\nif precio > 100 or stock < 10:\n    print("Cumple al menos una de las dos")\n\nif not stock == 0:\n    print("Todavia queda algo")'},
+  {t:'lista',items:[
+    '<code class="en-linea">and</code>: tienen que cumplirse <b>las dos</b>.',
+    '<code class="en-linea">or</code>: basta con <b>una</b>.',
+    '<code class="en-linea">not</code>: le da la vuelta, convierte verdadero en falso.'
+  ]},
+  {t:'nota',estilo:'rosa',html:'Cuando mezcles <code class="en-linea">and</code> con <code class="en-linea">or</code>, usa paréntesis siempre. <code class="en-linea">A and B or C</code> Python lo lee como <code class="en-linea">(A and B) or C</code>, y si querías otra cosa te vas a volver loca buscando el error.'},
+  {t:'h',txt:'in: buscar dentro'},
+  {t:'codigo',titulo:'Buscar sin complicarse',ejecutable:true,py:'nombre = "Mascarilla Oro"\n\nif "Oro" in nombre:\n    print("Este lleva oro")\n\nif "Serum" in nombre:\n    print("Esto no se va a mostrar")\n\nif "serum" in nombres_productos:\n    print("Esto tampoco: la lista no tiene ese texto exacto")'},
+  {t:'p',html:'<code class="en-linea">in</code> sirve igual para buscar un pedazo dentro de un texto y para preguntar si un elemento está en una lista, y para preguntar si una clave existe en un diccionario. Ojo: distingue mayúsculas de minúsculas.'}
+ ],
+ quiz:[
+  {p:'¿Cuál es la diferencia entre <code class="en-linea">=</code> y <code class="en-linea">==</code>?',
+   ops:['Ninguna','Uno guarda un valor, el otro compara dos valores','== es más rápido','= solo sirve para números'],ok:1,
+   exp:'Un igual asigna, dos iguales preguntan. Si usas uno solo dentro de un if, Python te avisa con un SyntaxError.'},
+  {p:'Tienes <code class="en-linea">precio = 120</code> y este if: <code class="en-linea">if precio >= 60: ... elif precio >= 100: ...</code> ¿Qué rama se ejecuta?',
+   ops:['La de 100','La de 60','Las dos','Ninguna'],ok:1,
+   exp:'Python revisa en orden y se detiene en la primera verdadera. Como 120 ya cumple >= 60, nunca llega a probar la de 100. Por eso las condiciones van de la más exigente a la más general.'},
+  {p:'¿Qué falta aquí? <code class="en-linea">if stock < 20</code>',
+   ops:['Nada, está bien','Los dos puntos al final','Un punto y coma','Paréntesis alrededor'],ok:1,
+   exp:'Toda línea que abre un bloque en Python termina en dos puntos, y lo que va adentro lleva 4 espacios de sangría.'}
+ ],
+ ejercicios:[
+  {id:'m7e1',consigna:'Guarda el número 0 en una variable llamada stock. Si el stock es igual a 0, muestra el texto AGOTADO; si no, muestra Disponible.',
+   pista:'Para comparar necesitas dos iguales. Y no olvides los dos puntos ni los 4 espacios de la línea de adentro.',
+   sintaxis:'if variable == valor:\n    print("a")\nelse:\n    print("b")',
+   solucion:'stock = 0\nif stock == 0:\n    print("AGOTADO")\nelse:\n    print("Disponible")',inicial:'stock = 0\n'},
+  {id:'m7e2',consigna:'Guarda 9 en una variable llamada stock. Muestra Critico si es menor que 10, Bajo si es menor que 25, y Suficiente en cualquier otro caso. Solo debe salir una línea.',
+   pista:'Son tres caminos: if, elif y else. Pon primero la condición más exigente, la de 10.',
+   sintaxis:'if cond1:\n    ...\nelif cond2:\n    ...\nelse:\n    ...',
+   solucion:'stock = 9\nif stock < 10:\n    print("Critico")\nelif stock < 25:\n    print("Bajo")\nelse:\n    print("Suficiente")',inicial:'stock = 9\n'},
+  {id:'m7e3',consigna:'Toma el primer producto de la lista productos. Si su precio es mayor que 80 y su stock es mayor que 20, muestra Estrella; si no, muestra Normal.',
+   pista:'Saca el producto con productos[0] y después pide sus claves. Las dos condiciones se unen con and.',
+   sintaxis:'if p["a"] > n and p["b"] > m:',
+   solucion:'p = productos[0]\nif p["precio"] > 80 and p["stock"] > 20:\n    print("Estrella")\nelse:\n    print("Normal")',inicial:''}
+ ]
+},
+{
+ id:'m8', nivel:'Tomar decisiones', titulo:'for: repetir sin copiar y pegar',
+ meta:'El módulo que te convierte en programadora. A partir de aquí tu código trabaja sobre tablas enteras, no sobre un dato suelto.',
+ bloques:[
+  {t:'p',html:'Si quisieras mostrar los 10 productos, podrías escribir 10 líneas de print. Con 10.000 sería imposible. Un <b>bucle for</b> repite las mismas líneas una vez por cada elemento de una lista.'},
+  {t:'codigo',titulo:'Tu primer bucle',ejecutable:true,py:'categorias = ["serum", "crema", "limpieza"]\n\nfor c in categorias:\n    print(c)'},
+  {t:'p',html:'Se lee literalmente: <i>"para cada c dentro de categorias, muestra c"</i>. En cada vuelta, la variable <code class="en-linea">c</code> toma el valor de un elemento distinto. El nombre <code class="en-linea">c</code> lo eliges tú.'},
+  {t:'h',txt:'Mira el bucle por dentro'},
+  {t:'p',html:'Lo que más cuesta al principio es imaginar qué pasa en cada vuelta. Aquí lo puedes ver paso a paso.'},
+  {t:'widget',w:'bucle'},
+  {t:'h',txt:'Recorrer la tabla de productos'},
+  {t:'codigo',titulo:'Una fila a la vez',ejecutable:true,py:'for p in productos:\n    print(f"{p[\'nombre\']}: S/ {p[\'precio\']:.2f}")'},
+  {t:'p',html:'En cada vuelta, <code class="en-linea">p</code> es un diccionario completo, o sea una fila entera de la tabla. Por eso puedes pedirle sus columnas con <code class="en-linea">p["nombre"]</code>.'},
+  {t:'h',txt:'Filtrar: for con if adentro'},
+  {t:'p',html:'Esta combinación es la que más vas a escribir en tu vida. Recorres todo y solo haces algo con lo que cumple una condición.'},
+  {t:'codigo',titulo:'Solo los que hay que reponer',ejecutable:true,py:'for p in productos:\n    if p["stock"] < 20:\n        print(f"{p[\'nombre\']}: quedan {p[\'stock\']}")'},
+  {t:'nota',estilo:'rosa',html:'Fíjate en la sangría: el <code class="en-linea">if</code> va 4 espacios adentro del <code class="en-linea">for</code>, y el <code class="en-linea">print</code> va 8, porque está adentro de los dos. La sangría es la que dice qué está adentro de qué.'},
+  {t:'h',txt:'Acumular: contar y sumar'},
+  {t:'p',html:'El patrón es siempre el mismo: creas una variable <b>antes</b> del bucle, la vas modificando adentro, y la usas <b>después</b>.'},
+  {t:'codigo',titulo:'El patrón del acumulador',ejecutable:true,py:'total = 0\ncuantos = 0\n\nfor p in productos:\n    total = total + p["precio"]\n    cuantos = cuantos + 1\n\nprint(f"Productos: {cuantos}")\nprint(f"Suma de precios: S/ {total:.2f}")\nprint(f"Promedio: S/ {total / cuantos:.2f}")'},
+  {t:'nota',html:'<code class="en-linea">total = total + p["precio"]</code> se puede escribir más corto como <code class="en-linea">total += p["precio"]</code>. Significa exactamente lo mismo y es lo que vas a ver en código profesional.'},
+  {t:'h',txt:'Construir una lista nueva'},
+  {t:'codigo',titulo:'Guardar los que cumplen',ejecutable:true,py:'caros = []\n\nfor p in productos:\n    if p["precio"] > 90:\n        caros.append(p["nombre"])\n\nprint(caros)\nprint(f"Son {len(caros)} productos")'},
+  {t:'p',html:'Empiezas con una lista vacía <code class="en-linea">[]</code> y vas agregando con <code class="en-linea">.append()</code>. En el módulo 10 verás una forma de escribir esto mismo en una sola línea.'},
+  {t:'h',txt:'range: repetir un número de veces'},
+  {t:'codigo',titulo:'Cuando no tienes lista',ejecutable:true,py:'for i in range(5):\n    print(i)\n\nprint("---")\n\nfor i in range(1, 4):\n    print(f"Vuelta {i}")'},
+  {t:'p',html:'<code class="en-linea">range(5)</code> da 0, 1, 2, 3, 4: empieza en cero y <b>no incluye el 5</b>. Es la misma regla de los cortes que ya viste.'},
+  {t:'h',txt:'enumerate: la posición y el valor juntos'},
+  {t:'p',html:'<code class="en-linea">enumerate</code> entrega pares: la posición y el elemento. A un par así se le llama <b>tupla</b>. Una tupla es como una lista que no se puede modificar, y se escribe entre paréntesis: <code class="en-linea">(0, "serum")</code>.'},
+  {t:'codigo',titulo:'Ver los pares',ejecutable:true,py:'categorias = ["serum", "crema", "limpieza"]\n\nprint(list(enumerate(categorias)))\n\nfor posicion, categoria in enumerate(categorias):\n    print(posicion, categoria)'},
+  {t:'p',html:'Al escribir <code class="en-linea">for posicion, categoria in ...</code>, Python desarma cada tupla y guarda sus dos partes en dos variables. Es la misma idea que vimos con <code class="en-linea">.items()</code> en el módulo 6.'},
+  {t:'codigo',titulo:'Numerar mientras recorres',ejecutable:true,py:'for i, p in enumerate(productos[0:3]):\n    print(f"{i + 1}. {p[\'nombre\']}")'},
+  {t:'p',html:'<code class="en-linea">enumerate</code> te da dos cosas en cada vuelta: la posición y el elemento. Sumo 1 para que la lista salga numerada desde el 1, como la leería una persona. Y recorto con <code class="en-linea">productos[0:3]</code> para mostrar solo las tres primeras, igual que cortabas un texto en el módulo 3.'}
+ ],
+ quiz:[
+  {p:'En <code class="en-linea">for p in productos:</code>, ¿qué es <code class="en-linea">p</code> en cada vuelta?',
+   ops:['La posición, un número','Un producto completo, o sea un diccionario','Toda la lista','El nombre del producto'],ok:1,
+   exp:'El for te entrega los elementos uno a uno. Como productos es una lista de diccionarios, p es un diccionario entero.'},
+  {p:'¿Dónde debe crearse la variable <code class="en-linea">total = 0</code> si quieres sumar dentro de un bucle?',
+   ops:['Dentro del bucle','Antes del bucle','Después del bucle','Da igual'],ok:1,
+   exp:'Si la creas adentro, se reinicia a cero en cada vuelta y al final te queda solo el último valor.'},
+  {p:'¿Qué números produce <code class="en-linea">range(3)</code>?',
+   ops:['1, 2, 3','0, 1, 2','0, 1, 2, 3','3'],ok:1,
+   exp:'Empieza en 0 y termina antes del número que le pasas. Son tres valores: 0, 1 y 2.'}
+ ],
+ ejercicios:[
+  {id:'m8e1',consigna:'Recorre la lista nombres_productos y muestra cada nombre en su propia línea.',
+   pista:'Un for con una sola línea adentro, bien corrida con 4 espacios.',
+   sintaxis:'for x in lista:\n    print(x)',
+   solucion:'for n in nombres_productos:\n    print(n)',inicial:''},
+  {id:'m8e2',consigna:'Recorre productos y muestra solo los de la categoria limpieza, con este formato: Limpiador Suave - S/ 38.00',
+   pista:'Un for, y adentro un if que compare la categoria con dos iguales. El print va adentro del if.',
+   sintaxis:'for p in lista:\n    if p["clave"] == "valor":\n        print(f"...")',
+   solucion:'for p in productos:\n    if p["categoria"] == "limpieza":\n        print(f"{p[\'nombre\']} - S/ {p[\'precio\']:.2f}")',inicial:''},
+  {id:'m8e3',consigna:'Suma el valor total del inventario: para cada producto, su precio por su stock, todo sumado. Muestra una sola línea: Valor del inventario: S/ 19260.50',
+   pista:'Crea la variable en cero antes del bucle, suma adentro, y muestra después. La multiplicación va dentro de la suma.',
+   sintaxis:'total = 0\nfor p in lista:\n    total += p["a"] * p["b"]\nprint(f"... {total:.2f}")',
+   solucion:'total = 0\nfor p in productos:\n    total += p["precio"] * p["stock"]\nprint(f"Valor del inventario: S/ {total:.2f}")',inicial:''},
+  {id:'m8e4',consigna:'Cuenta cuántas clientas no han comprado nunca (compras igual a 0) y muestra: Clientas sin compras: 2',
+   pista:'Un contador en cero antes del bucle. Adentro, un if que compare compras con 0 y sume 1 al contador.',
+   sintaxis:'cuenta = 0\nfor c in lista:\n    if c["clave"] == 0:\n        cuenta += 1',
+   solucion:'cuenta = 0\nfor c in clientas:\n    if c["compras"] == 0:\n        cuenta += 1\nprint(f"Clientas sin compras: {cuenta}")',inicial:''}
+ ]
+},
+{
+ id:'m9', nivel:'Tomar decisiones', titulo:'while y el bucle infinito',
+ meta:'Un módulo corto. El for recorre cosas; el while repite mientras algo sea cierto, sin saber cuántas veces.',
+ bloques:[
+  {t:'p',html:'El <code class="en-linea">for</code> sirve cuando sabes qué vas a recorrer. El <code class="en-linea">while</code> sirve cuando no sabes cuántas vueltas harán falta: repite <b>mientras</b> una condición siga siendo verdadera.'},
+  {t:'codigo',titulo:'Vaciar el stock',ejecutable:true,py:'stock = 5\n\nwhile stock > 0:\n    print(f"Quedan {stock}")\n    stock = stock - 1\n\nprint("Agotado")'},
+  {t:'p',html:'En cada vuelta Python revisa la condición. Cuando <code class="en-linea">stock</code> llega a 0, deja de cumplirse y el bucle termina.'},
+  {t:'nota',estilo:'rosa',html:'<b>El peligro del while:</b> si olvidas la línea que cambia la condición, el bucle no termina nunca. Si quitaras <code class="en-linea">stock = stock - 1</code>, stock valdría 5 para siempre y el programa se colgaría. A eso se le dice <b>bucle infinito</b>, y le pasa a todo el mundo al menos una vez.'},
+  {t:'p',html:'Por eso, cada vez que escribas un while, revisa esto antes de ejecutar: <i>¿qué línea de adentro hace que la condición termine siendo falsa?</i> Si no la encuentras, tienes un bucle infinito.'},
+  {t:'h',txt:'break y continue'},
+  {t:'p',html:'Sirven en los dos tipos de bucle. <code class="en-linea">break</code> sale del bucle de inmediato; <code class="en-linea">continue</code> se salta el resto de esta vuelta y pasa a la siguiente.'},
+  {t:'codigo',titulo:'Parar al encontrar',ejecutable:true,py:'for p in productos:\n    if p["stock"] == 0:\n        print(f"Encontrado el agotado: {p[\'nombre\']}")\n        break\n    print(f"Reviso {p[\'nombre\']}...")'},
+  {t:'codigo',titulo:'Saltarse algunos',ejecutable:true,py:'for p in productos:\n    if p["precio"] < 80:\n        continue\n    print(f"{p[\'nombre\']}: S/ {p[\'precio\']:.2f}")'},
+  {t:'p',html:'El segundo ejemplo se podría escribir con un <code class="en-linea">if</code> normal y quedaría igual de claro. <code class="en-linea">continue</code> brilla cuando tienes varias condiciones de descarte seguidas al inicio del bucle.'},
+  {t:'nota',html:'<b>Cuál usar:</b> en el día a día de ciencia de datos vas a escribir <code class="en-linea">for</code> el 95% de las veces. El <code class="en-linea">while</code> aparece sobre todo cuando esperas algo externo, como leer un archivo hasta que se acabe o reintentar una conexión.'}
+ ],
+ quiz:[
+  {p:'¿Cuándo conviene un while en vez de un for?',
+   ops:['Cuando la lista es muy larga','Cuando no sabes de antemano cuántas vueltas hacen falta','Cuando hay diccionarios','Nunca, son iguales'],ok:1,
+   exp:'El for recorre algo que ya existe. El while repite mientras una condición se cumpla, y puede ser una vez o mil.'},
+  {p:'¿Qué causa un bucle infinito?',
+   ops:['Usar demasiadas variables','Que nada dentro del bucle cambie la condición','Olvidar el print','Usar for en vez de while'],ok:1,
+   exp:'Si la condición nunca se vuelve falsa, el bucle no tiene forma de terminar. Siempre revisa qué línea la hace avanzar.'},
+  {p:'¿Qué hace <code class="en-linea">break</code>?',
+   ops:['Se salta esta vuelta y sigue con la siguiente','Sale del bucle de inmediato','Reinicia el bucle','Da error'],ok:1,
+   exp:'break sale del todo. El que se salta solo la vuelta actual es continue.'}
+ ],
+ ejercicios:[
+  {id:'m9e1',consigna:'Usando un while, muestra una cuenta regresiva desde 3 hasta 1, cada número en su línea, y al final la palabra Listo.',
+   pista:'Crea la variable en 3, repite mientras sea mayor que 0, y no olvides restarle 1 adentro del bucle.',
+   sintaxis:'n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1',
+   solucion:'n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint("Listo")',inicial:''},
+  {id:'m9e2',consigna:'Recorre productos y muestra sus nombres, pero detente apenas encuentres uno que cueste más de 100. Ese también debe mostrarse, y después nada más.',
+   pista:'Muestra el nombre primero y después revisa la condición para salir con break.',
+   sintaxis:'for p in lista:\n    print(...)\n    if cond:\n        break',
+   solucion:'for p in productos:\n    print(p["nombre"])\n    if p["precio"] > 100:\n        break',inicial:''}
+ ]
+},
+{
+ id:'m10', nivel:'Escribir mejor', titulo:'Comprensiones: el for de una sola línea',
+ meta:'La forma de escribir que distingue a quien sabe Python. La vas a ver en todos lados y en pandas aparece constantemente.',
+ bloques:[
+  {t:'p',html:'En el módulo 8 construiste una lista así: creabas una vacía, recorrías y agregabas. Python tiene una forma de escribir eso mismo en una línea, y se llama <b>comprensión de listas</b>.'},
+  {t:'codigo',titulo:'La misma cosa, de dos formas',ejecutable:true,py:'# La forma larga que ya conoces\nnombres = []\nfor p in productos:\n    nombres.append(p["nombre"])\nprint(nombres[0:3])\n\n# La misma cosa, en una linea\nnombres2 = [p["nombre"] for p in productos]\nprint(nombres2[0:3])'},
+  {t:'p',html:'Se lee de adentro hacia afuera, en dos partes: <b>primero el for</b> (de dónde saco cada cosa) y <b>después, al inicio, qué me llevo</b> de cada una. Al principio cuesta, porque está escrito al revés de como se ejecuta.'},
+  {t:'h',txt:'La estructura'},
+  {t:'codigo',titulo:'Las dos formas posibles',py:'# Sin filtro\n[ que_me_llevo   for  cada_uno in  la_lista ]\n\n# Con filtro\n[ que_me_llevo   for  cada_uno in  la_lista   if  condicion ]'},
+  {t:'codigo',titulo:'Con filtro, de verdad',ejecutable:true,py:'caros = [p["nombre"] for p in productos if p["precio"] > 90]\nprint(caros)\n\nsin_stock = [p["nombre"] for p in productos if p["stock"] == 0]\nprint(sin_stock)\n\nprecios_con_igv = [round(p["precio"] * 1.18, 2) for p in productos]\nprint(precios_con_igv[0:4])'},
+  {t:'nota',estilo:'rosa',html:'Fíjate en la tercera: lo que te llevas no tiene que ser una columna tal cual, puede ser un <b>cálculo</b>. Eso es exactamente lo que harás en pandas cuando crees una columna nueva a partir de otra.'},
+  {t:'h',txt:'Cuándo NO usarla'},
+  {t:'p',html:'Una comprensión es mejor cuando cabe cómoda en una línea. Si tienes que hacer varias cosas por cada elemento, o la línea se vuelve larguísima, el for normal se lee mejor. No es una competencia de quién escribe más corto.'},
+  {t:'codigo',titulo:'Esto es peor, no mejor',py:'# Dificil de leer: no lo hagas\n[f"{p[\'nombre\']} ({p[\'categoria\']})" for p in productos if p["precio"] > 50 and p["stock"] > 0 and p["categoria"] != "aceite"]'},
+  {t:'h',txt:'La misma idea con diccionarios'},
+  {t:'codigo',titulo:'Comprension de diccionario',ejecutable:true,py:'precio_por_nombre = {p["nombre"]: p["precio"] for p in productos}\n\nprint(precio_por_nombre["Mascarilla Oro"])\nprint(len(precio_por_nombre))'},
+  {t:'p',html:'Cambias los corchetes por llaves y escribes <code class="en-linea">clave: valor</code>. Esto arma una tabla de búsqueda rapidísima: ahora puedes preguntar el precio de cualquier producto por su nombre, sin recorrer nada.'},
+  {t:'h',txt:'Quitar repetidos con set()'},
+  {t:'p',html:'<code class="en-linea">set()</code> convierte una lista en un conjunto, que no guarda repetidos. Así puedes contar cuántos valores <i>distintos</i> hay.'},
+  {t:'codigo',titulo:'Cuántas ciudades distintas',ejecutable:true,py:'ciudades = ["Lima", "Arequipa", "Lima", "Cusco", "Lima"]\n\nprint(len(ciudades))\nprint(len(set(ciudades)))'},
+  {t:'h',txt:'Sin corchetes dentro de sum()'},
+  {t:'p',html:'Cuando la comprensión va dentro de una función como <code class="en-linea">sum()</code>, los corchetes se pueden quitar. Hace exactamente lo mismo, y es lo que vas a ver en el módulo 13.'},
+  {t:'codigo',titulo:'Suma sin lista intermedia',ejecutable:true,py:'total = sum(p["precio"] for p in productos)\nprint(f"Suma de precios: S/ {total:.2f}")'}
+ ],
+ quiz:[
+  {p:'¿Qué hace <code class="en-linea">[p["stock"] for p in productos]</code>?',
+   ops:['Una lista con los 10 stocks','Una lista con los nombres','La suma de los stocks','Un diccionario'],ok:0,
+   exp:'Recorre los productos y de cada uno se lleva el stock, así que devuelve una lista de 10 números.'},
+  {p:'¿Dónde va el filtro en una comprensión?',
+   ops:['Al principio, antes del for','Al final, después del for','En el medio','No se puede filtrar'],ok:1,
+   exp:'El orden es: qué me llevo, de dónde, y al final la condición con if.'},
+  {p:'Tu comprensión ocupa tres líneas y tiene cuatro condiciones. ¿Qué conviene?',
+   ops:['Dejarla, es más profesional','Pasarla a un for normal, que se lee mejor','Agregar más condiciones','Quitarle el filtro'],ok:1,
+   exp:'La comprensión existe para que el código se lea mejor. Si ya no se lee mejor, perdió su razón de ser.'}
+ ],
+ ejercicios:[
+  {id:'m10e1',consigna:'En una sola línea, crea una lista llamada todos_los_stocks con el stock de cada producto, y muéstrala.',
+   pista:'Lo que te llevas es p["stock"], y lo sacas recorriendo productos.',
+   sintaxis:'lista = [ que_me_llevo for x in origen ]',
+   solucion:'todos_los_stocks = [p["stock"] for p in productos]\nprint(todos_los_stocks)',inicial:''},
+  {id:'m10e2',consigna:'Crea con una comprensión la lista baratos, con el nombre de los productos que cuesten menos de 60, y muéstrala.',
+   pista:'Lo que te llevas es el nombre, y al final agregas el if con la condición del precio.',
+   sintaxis:'lista = [ x["a"] for x in origen if x["b"] < n ]',
+   solucion:'baratos = [p["nombre"] for p in productos if p["precio"] < 60]\nprint(baratos)',inicial:''},
+  {id:'m10e3',consigna:'Crea con una comprensión la lista ciudades con la ciudad de cada clienta, y muéstrala. Después, en otra línea, muestra cuántas ciudades distintas hay usando set.',
+   nota:'set() convierte una lista en un conjunto sin repetidos. Es la primera vez que aparece: sirve justo para esto, contar valores únicos.',
+   pista:'La comprensión es igual que las anteriores. Para contar las distintas, envuelve la lista en set() y después en len().',
+   sintaxis:'print(len(set(lista)))',
+   solucion:'ciudades = [c["ciudad"] for c in clientas]\nprint(ciudades)\nprint(len(set(ciudades)))',inicial:''}
+ ]
+},
+{
+ id:'m11', nivel:'Escribir mejor', titulo:'Funciones: empaquetar lo que repites',
+ meta:'Una función es un trozo de código con nombre que puedes usar mil veces. Es el paso de escribir líneas sueltas a construir herramientas.',
+ bloques:[
+  {t:'p',html:'Llevas todo el curso usando funciones que otros escribieron: <code class="en-linea">print</code>, <code class="en-linea">len</code>, <code class="en-linea">round</code>. Ahora vas a escribir las tuyas.'},
+  {t:'codigo',titulo:'Tu primera función',ejecutable:true,py:'def calcular_igv(precio):\n    return precio * 1.18\n\nprint(calcular_igv(89.0))\nprint(calcular_igv(120.0))\nprint(calcular_igv(38.0))'},
+  {t:'p',html:'Tres partes, y cada palabra importa:'},
+  {t:'lista',num:true,items:[
+    '<code class="en-linea">def</code> y el nombre: estás definiendo una función nueva. Como todo bloque, termina en dos puntos y lo de adentro lleva sangría.',
+    'Lo que va entre paréntesis es el <b>parámetro</b>: el dato que la función necesita recibir para trabajar.',
+    '<code class="en-linea">return</code> es lo que la función <b>devuelve</b> a quien la llamó.'
+  ]},
+  {t:'nota',estilo:'rosa',html:'<b>Definir no es ejecutar.</b> El <code class="en-linea">def</code> solo deja la función guardada, lista. No pasa nada hasta que la llamas por su nombre con paréntesis: <code class="en-linea">calcular_igv(89.0)</code>.'},
+  {t:'h',txt:'return y print no son lo mismo'},
+  {t:'p',html:'Esta confusión es casi universal, y vale la pena resolverla ahora. <code class="en-linea">print</code> muestra algo en pantalla y no devuelve nada aprovechable. <code class="en-linea">return</code> entrega un valor que puedes guardar y seguir usando.'},
+  {t:'codigo',titulo:'La diferencia, en vivo',ejecutable:true,py:'def con_return(precio):\n    return precio * 1.18\n\ndef con_print(precio):\n    print(precio * 1.18)\n\n# Con return puedes guardar el resultado y seguir trabajando\nresultado = con_return(89.0)\nprint(f"Guardado y redondeado: {round(resultado, 2)}")\n\n# Con print solo lo ves pasar; no queda nada\nguardado = con_print(89.0)\nprint(f"Lo que quedo guardado: {guardado}")'},
+  {t:'p',html:'La última línea muestra <code class="en-linea">None</code>: una función sin <code class="en-linea">return</code> devuelve "nada". Si alguna vez te sale None donde esperabas un número, es casi seguro que olvidaste el return.'},
+  {t:'h',txt:'Varios parámetros y valores por defecto'},
+  {t:'codigo',titulo:'Una función más completa',ejecutable:true,py:'def precio_final(precio, descuento=0):\n    con_descuento = precio * (1 - descuento)\n    return round(con_descuento * 1.18, 2)\n\nprint(precio_final(120.0))          # sin descuento\nprint(precio_final(120.0, 0.25))    # con 25% de descuento'},
+  {t:'p',html:'<code class="en-linea">descuento=0</code> es un <b>valor por defecto</b>: si no lo pasas, vale cero. Así la función sirve para los dos casos sin que tengas que escribir dos funciones.'},
+  {t:'h',txt:'Funciones que reciben listas'},
+  {t:'codigo',titulo:'Trabajar sobre toda la tabla',ejecutable:true,py:'def resumir(lista_de_productos):\n    precios = [p["precio"] for p in lista_de_productos]\n    return {\n        "cuantos": len(lista_de_productos),\n        "promedio": round(sum(precios) / len(precios), 2),\n        "mas_caro": max(precios),\n    }\n\nresumen = resumir(productos)\nprint(resumen)\nprint(resumen["promedio"])'},
+  {t:'nota',html:'Fíjate en que devuelve un <b>diccionario</b>. Cuando una función tiene que entregar varios datos, devolver un diccionario con nombres claros es mucho mejor que devolver tres valores sueltos que después hay que recordar en qué orden venían.'},
+  {t:'h',txt:'Funciones chiquitas sin nombre: lambda'},
+  {t:'p',html:'Si una función cabe en una sola línea, Python permite escribirla sin nombre con <code class="en-linea">lambda</code>. <code class="en-linea">lambda n: n * 2</code> es lo mismo que un <code class="en-linea">def</code> con <code class="en-linea">return n * 2</code>. Se lee: "una función que recibe n y devuelve n por 2".'},
+  {t:'codigo',titulo:'Una lambda guardada',ejecutable:true,py:'doble = lambda n: n * 2\nprint(doble(21))\n\nprint((lambda precio: round(precio * 1.18, 2))(89.0))'},
+  {t:'nota',html:'No hace falta memorizar la lambda todavía. La vas a usar en el módulo 13 como molde: <code class="en-linea">key=lambda p: p["precio"]</code>. Solo recuerda que sirve para escribir funciones cortas sin darles nombre.'},
+  {t:'h',txt:'Documentar lo que hace'},
+  {t:'codigo',titulo:'El texto de ayuda',ejecutable:true,py:'def aplicar_igv(precio):\n    """Devuelve el precio con el IGV peruano del 18% incluido."""\n    return round(precio * 1.18, 2)\n\nprint(aplicar_igv(89.0))\nprint(aplicar_igv.__doc__)'},
+  {t:'p',html:'Ese texto entre triples comillas al inicio se llama <b>docstring</b> y es la costumbre en Python para explicar qué hace una función. No es obligatorio, pero en equipos profesionales se espera que esté.'},
+  {t:'nota',estilo:'rosa',html:'<b>Cuándo escribir una función:</b> cuando copies y pegues el mismo bloque por tercera vez, o cuando un trozo de código necesite un comentario para entenderse. Ponle nombre y conviértelo en función: el nombre reemplaza al comentario.'}
+ ],
+ quiz:[
+  {p:'¿Qué diferencia hay entre return y print dentro de una función?',
+   ops:['Ninguna','print muestra en pantalla; return entrega un valor que puedes guardar y seguir usando','return es más rápido','print solo sirve con texto'],ok:1,
+   exp:'Si la función hace print pero no return, al guardar su resultado obtienes None, porque no devolvió nada.'},
+  {p:'Escribes <code class="en-linea">def saludar(): ...</code> y ejecutas. ¿Qué pasa?',
+   ops:['Se ejecuta la función','No pasa nada visible: solo queda definida','Da error','Se muestra el nombre'],ok:1,
+   exp:'Definir es guardar la receta. Para que se ejecute hay que llamarla con paréntesis: saludar().'},
+  {p:'¿Qué significa <code class="en-linea">def precio_final(precio, descuento=0)</code>?',
+   ops:['Que descuento es obligatorio','Que si no pasas descuento, vale 0','Que descuento siempre vale 0','Que da error si pasas descuento'],ok:1,
+   exp:'Es un valor por defecto: el parámetro se vuelve opcional y la función sirve para los dos casos.'}
+ ],
+ ejercicios:[
+  {id:'m11e1',consigna:'Escribe una función llamada doble que reciba un número y devuelva ese número multiplicado por 2. Después muestra el resultado de aplicarla al 21.',
+   pista:'def, el nombre, el parámetro entre paréntesis, dos puntos, y adentro un return. Después llámala dentro de un print.',
+   sintaxis:'def nombre(parametro):\n    return ...\n\nprint(nombre(valor))',
+   solucion:'def doble(n):\n    return n * 2\n\nprint(doble(21))',inicial:''},
+  {id:'m11e2',consigna:'Escribe una función llamada con_descuento que reciba un precio y un porcentaje de descuento (por ejemplo 0.25 para 25%), y devuelva el precio final redondeado a 2 decimales. Muestra el resultado para 120.0 con 0.25 de descuento.',
+   pista:'Si el descuento es 0.25, pagas el 75%, o sea precio por (1 - descuento). Redondea antes de devolver.',
+   sintaxis:'def nombre(a, b):\n    return round(..., 2)',
+   solucion:'def con_descuento(precio, descuento):\n    return round(precio * (1 - descuento), 2)\n\nprint(con_descuento(120.0, 0.25))',inicial:''},
+  {id:'m11e3',consigna:'Escribe una función llamada contar_baratos que reciba una lista de productos y devuelva cuántos cuestan menos de 60. Aplícala a productos y muestra el resultado.',
+   pista:'Adentro puedes usar una comprensión con filtro y envolverla en len, o un contador con un for. Las dos valen.',
+   sintaxis:'def nombre(lista):\n    return len([x for x in lista if cond])',
+   solucion:'def contar_baratos(lista):\n    return len([p for p in lista if p["precio"] < 60])\n\nprint(contar_baratos(productos))',inicial:''}
+ ]
+},
+{
+ id:'m12', nivel:'Escribir mejor', titulo:'Errores: leerlos sin asustarte',
+ meta:'Los errores no son castigos, son la forma que tiene Python de decirte qué pasó. Aquí aprendes a leerlos y a manejarlos.',
+ bloques:[
+  {t:'p',html:'Vas a pasar más tiempo leyendo errores que escribiendo código, y eso le pasa también a quien lleva diez años programando. La diferencia no es que ellos no se equivoquen: es que leen el error en vez de entrar en pánico.'},
+  {t:'h',txt:'Cómo se lee un error'},
+  {t:'p',html:'Python te muestra varias líneas, pero las importantes son dos: <b>la última</b>, que dice qué tipo de problema es, y <b>la que menciona tu línea</b>, que dice dónde ocurrió. Empieza por abajo.'},
+  {t:'codigo',titulo:'Míralo con calma',ejecutable:true,esperaError:true,py:'precios_cortos = [89.0, 65.5, 72.0]\nprint(precios_cortos[7])'},
+  {t:'h',txt:'Los cinco que te van a pasar esta semana'},
+  {t:'tabla',cols:['Error','Qué significa','Qué revisar'],filas:[
+    ['SyntaxError','escribiste algo que Python no entiende','comillas, paréntesis o dos puntos que faltan'],
+    ['NameError','usaste un nombre que no existe','¿lo escribiste bien? ¿lo creaste antes de usarlo?'],
+    ['TypeError','mezclaste tipos que no se mezclan','casi siempre texto con número'],
+    ['IndexError','pediste una posición que no existe','la última posición es len(lista) menos 1'],
+    ['KeyError','pediste una clave que el diccionario no tiene','revisa cómo está escrita, o usa .get()'],
+  ]},
+  {t:'codigo',titulo:'Un NameError típico',ejecutable:true,esperaError:true,py:'producto = "Mascarilla Oro"\nprint(Producto)'},
+  {t:'p',html:'Python distingue mayúsculas de minúsculas: <code class="en-linea">producto</code> y <code class="en-linea">Producto</code> son dos nombres distintos. El 90% de los NameError son esto o una letra mal escrita.'},
+  {t:'h',txt:'try y except: seguir adelante a pesar del error'},
+  {t:'p',html:'A veces sabes que algo puede fallar y no quieres que el programa entero se detenga. <code class="en-linea">try</code> intenta hacer algo y <code class="en-linea">except</code> dice qué hacer si falla.'},
+  {t:'codigo',titulo:'Intentar sin romperse',ejecutable:true,py:'dato = "no es un numero"\n\ntry:\n    numero = int(dato)\n    print(f"Convertido: {numero}")\nexcept ValueError:\n    print("Ese dato no se puede convertir a numero")\n\nprint("El programa sigue vivo")'},
+  {t:'p',html:'Sin el <code class="en-linea">try</code>, ese <code class="en-linea">int()</code> habría detenido todo. Con él, el programa avisa y continúa. En ciencia de datos esto se usa muchísimo, porque los archivos reales siempre traen alguna fila rota.'},
+  {t:'codigo',titulo:'Limpiar una columna sucia',ejecutable:true,py:'crudos = ["89", "65.5", "no disponible", "72", ""]\nlimpios = []\nrotos = 0\n\nfor valor in crudos:\n    try:\n        limpios.append(float(valor))\n    except ValueError:\n        rotos += 1\n\nprint(f"Convertidos: {limpios}")\nprint(f"Filas rotas: {rotos}")'},
+  {t:'nota',estilo:'rosa',html:'<b>No atrapes todo a lo bruto.</b> Escribir <code class="en-linea">except:</code> a secas esconde cualquier error, incluso los que sí querías ver, y después pasas horas buscando por qué los números no cuadran. Di siempre qué error esperas, como <code class="en-linea">except ValueError:</code>. Si de verdad quieres ignorar un error, escribe <code class="en-linea">pass</code>, que significa "no hagas nada". Python exige que todo bloque tenga al menos una línea, y pass es esa línea.'},
+  {t:'h',txt:'Cuando algo no funciona y no sabes por qué'},
+  {t:'lista',num:true,items:[
+    'Lee la <b>última línea</b> del error: ahí está el tipo de problema.',
+    'Mira el número de línea que menciona. El error está ahí o en la anterior.',
+    'Mete un <code class="en-linea">print()</code> justo antes para ver qué valen de verdad tus variables.',
+    'Usa <code class="en-linea">type(variable)</code>: muchas veces el problema es que creías que era un número y es texto.',
+    'Pega el mensaje de error en un buscador. Miles de personas tuvieron el mismo, de verdad.'
+  ]},
+  {t:'nota',html:'El paso 3 tiene nombre propio: se le dice <b>depurar con prints</b>. Es poco elegante y es lo que hace todo el mundo, incluidos quienes llevan años en esto.'}
+ ],
+ quiz:[
+  {p:'¿Por dónde empiezas a leer un error de Python?',
+   ops:['Por la primera línea','Por la última línea, que dice el tipo de error','Por el medio','Da igual'],ok:1,
+   exp:'La última línea dice qué pasó. Las de arriba te muestran el camino hasta llegar ahí, y casi siempre sobran.'},
+  {p:'Te sale <code class="en-linea">NameError: name \'Producto\' is not defined</code>. ¿Qué revisas primero?',
+   ops:['Si tienes internet','Si escribiste el nombre exactamente igual, mayúsculas incluidas','Si la lista está vacía','Si falta un print'],ok:1,
+   exp:'Python distingue mayúsculas. producto y Producto son variables distintas, y la segunda nunca se creó.'},
+  {p:'¿Por qué es mala idea escribir <code class="en-linea">except:</code> sin decir qué error esperas?',
+   ops:['Porque es más lento','Porque esconde también los errores que sí querías ver','Porque da SyntaxError','Porque solo funciona una vez'],ok:1,
+   exp:'Atrapar todo silencia problemas reales. Tu programa sigue andando pero con datos mal, que es peor que detenerse.'}
+ ],
+ ejercicios:[
+  {id:'m12e1',consigna:'Tienes la lista valores = ["10", "abc", "30"]. Recórrela e intenta convertir cada elemento a entero. Los que se puedan, guárdalos en una lista llamada numeros. Al final muestra esa lista. No debe salir ningún error.',
+   nota:'Vas a necesitar una palabra nueva: <code class="en-linea">pass</code>. Significa "no hagas nada". Python exige que todo bloque tenga al menos una línea adentro, así que cuando quieres ignorar un error a propósito, pones pass y listo.',
+   pista:'Dentro del for, un try con la conversión y el append, y un except ValueError que solo tenga pass.',
+   sintaxis:'try:\n    ...\nexcept ValueError:\n    pass',
+   solucion:'valores = ["10", "abc", "30"]\nnumeros = []\nfor v in valores:\n    try:\n        numeros.append(int(v))\n    except ValueError:\n        pass\nprint(numeros)',inicial:'valores = ["10", "abc", "30"]\nnumeros = []\n'},
+  {id:'m12e2',consigna:'Escribe una función llamada precio_seguro que reciba un diccionario de producto y devuelva su precio. Si el diccionario no tiene la clave precio, debe devolver 0 en vez de romperse. Pruébala con un diccionario que sí tiene precio y con otro que no, mostrando los dos resultados.',
+   nota:'Hay dos formas de resolverlo: con .get() del módulo 6, o con try y except KeyError. Las dos son correctas; .get() es la más usada para este caso.',
+   pista:'La forma corta es una sola línea con .get() y un valor de respaldo.',
+   sintaxis:'return diccionario.get("clave", respaldo)',
+   solucion:'def precio_seguro(p):\n    return p.get("precio", 0)\n\nprint(precio_seguro({"nombre": "Serum", "precio": 89.0}))\nprint(precio_seguro({"nombre": "Misterio"}))',inicial:''}
+ ]
+},
+{
+ id:'m13', nivel:'Juntar todo', titulo:'Tu primer análisis de datos',
+ meta:'Nada nuevo que aprender: aquí combinas todo lo anterior para responder preguntas de negocio, que es exactamente lo que hace una científica de datos.',
+ bloques:[
+  {t:'p',html:'Ya tienes todas las piezas. Un análisis de datos no es más que esto: recorrer, filtrar, acumular y resumir. Vamos a responder preguntas reales sobre el catálogo de Glow Lab.'},
+  {t:'h',txt:'Pregunta 1: ¿cuánto vale el inventario por categoría?'},
+  {t:'p',html:'Esto se llama <b>agrupar</b>, y es la operación más común del oficio. En Python se hace con un diccionario que va acumulando: la clave es la categoría y el valor, lo que llevas sumado.'},
+  {t:'codigo',titulo:'Agrupar y sumar',ejecutable:true,py:'valor_por_categoria = {}\n\nfor p in productos:\n    categoria = p["categoria"]\n    valor = p["precio"] * p["stock"]\n    if categoria in valor_por_categoria:\n        valor_por_categoria[categoria] += valor\n    else:\n        valor_por_categoria[categoria] = valor\n\nfor categoria, total in valor_por_categoria.items():\n    print(f"{categoria:12} S/ {total:9.2f}")'},
+  {t:'p',html:'El <code class="en-linea">if</code> de adentro es el corazón: si la categoría ya está en el diccionario, le suma; si es la primera vez que aparece, la crea. Y <code class="en-linea">.items()</code> te entrega la clave y el valor juntos en cada vuelta.'},
+  {t:'nota',estilo:'rosa',html:'Guarda bien este ejemplo. En pandas, estas diez líneas se escriben en una sola: <code class="en-linea">df.groupby("categoria")["valor"].sum()</code>. Pero si no entiendes lo que pasa por dentro, pandas se te vuelve magia que no puedes arreglar cuando falla.'},
+  {t:'h',txt:'Pregunta 2: ¿qué hay que reponer?'},
+  {t:'codigo',titulo:'Un reporte con prioridades',ejecutable:true,py:'def prioridad(producto):\n    if producto["stock"] == 0:\n        return "URGENTE"\n    if producto["stock"] < 15:\n        return "alta"\n    if producto["stock"] < 25:\n        return "media"\n    return None\n\nfor p in productos:\n    nivel = prioridad(p)\n    if nivel is not None:\n        print(f"[{nivel:8}] {p[\'nombre\']:24} stock: {p[\'stock\']}")'},
+  {t:'p',html:'Fíjate en dos cosas nuevas que no son difíciles. <code class="en-linea">is not None</code> es la forma correcta de preguntar "¿devolvió algo?". Y <code class="en-linea">{p[\'nombre\']:24}</code> rellena con espacios hasta 24 caracteres, para que las columnas queden alineadas.'},
+  {t:'h',txt:'Pregunta 3: el resumen de siempre'},
+  {t:'codigo',titulo:'Las métricas del catálogo',ejecutable:true,py:'precios_lista = [p["precio"] for p in productos]\nagotados = [p for p in productos if p["stock"] == 0]\ninventario = sum(p["precio"] * p["stock"] for p in productos)\n\nprint(f"Productos en catalogo: {len(productos)}")\nprint(f"Precio promedio:       S/ {sum(precios_lista) / len(precios_lista):.2f}")\nprint(f"Mas caro:              S/ {max(precios_lista):.2f}")\nprint(f"Agotados:              {len(agotados)}")\nprint(f"Valor del inventario:  S/ {inventario:.2f}")'},
+  {t:'nota',html:'En la tercera línea verás <code class="en-linea">sum(... for p in productos)</code> sin corchetes. Es una comprensión igual que las que ya conoces, solo que como va dentro de <code class="en-linea">sum()</code> no necesita los corchetes. Hace exactamente lo mismo.'},
+  {t:'h',txt:'Pregunta 4: ordenar por algo que no es el orden natural'},
+  {t:'codigo',titulo:'Top 3 por valor de inventario',ejecutable:true,py:'por_valor = sorted(productos, key=lambda p: p["precio"] * p["stock"], reverse=True)\n\nfor i, p in enumerate(por_valor[0:3]):\n    valor = p["precio"] * p["stock"]\n    print(f"{i + 1}. {p[\'nombre\']:24} S/ {valor:.2f}")'},
+  {t:'p',html:'<code class="en-linea">key=lambda p: ...</code> le dice a <code class="en-linea">sorted</code> por cuál criterio ordenar. Un <code class="en-linea">lambda</code> es una función chiquita escrita en una línea, sin nombre. Se lee: "para cada p, usa este cálculo para decidir el orden".'},
+  {t:'nota',estilo:'rosa',html:'No te preocupes si <code class="en-linea">lambda</code> te suena raro, es normal. Lo único que necesitas recordar ahora es el molde: <code class="en-linea">sorted(lista, key=lambda x: x["columna"], reverse=True)</code>. Lo vas a copiar muchas veces antes de que se te quede.'},
+  {t:'h',txt:'Hacia dónde sigue esto'},
+  {t:'p',html:'Todo lo que hiciste aquí a mano, pandas lo hace en una línea. Pero el camino correcto es este: primero entiendes el mecanismo, después usas la herramienta que lo acelera. Así, cuando pandas devuelva algo raro, sabrás por qué.'},
+  {t:'tabla',cols:['Lo que hiciste hoy','Cómo se llamará en pandas'],filas:[
+    ['lista de diccionarios','DataFrame'],
+    ['for con if adentro','df[df["precio"] > 90]'],
+    ['diccionario acumulador','df.groupby("categoria").sum()'],
+    ['sum(precios) / len(precios)','df["precio"].mean()'],
+    ['sorted con key=lambda','df.sort_values("precio")'],
+  ]}
+ ],
+ quiz:[
+  {p:'En el patrón de agrupar, ¿para qué sirve el if de adentro del bucle?',
+   ops:['Para filtrar productos','Para crear la clave la primera vez y sumarle las siguientes','Para ordenar','Para contar las vueltas'],ok:1,
+   exp:'Si intentaras sumarle a una clave que todavía no existe, tendrías un KeyError. El if la crea en la primera aparición.'},
+  {p:'¿Qué hace <code class="en-linea">.items()</code> en un bucle?',
+   ops:['Cuenta los elementos','Te entrega la clave y el valor juntos en cada vuelta','Ordena el diccionario','Convierte a lista'],ok:1,
+   exp:'Por eso se escribe for clave, valor in diccionario.items(). Sin él, el for sobre un diccionario te da solo las claves.'},
+  {p:'¿Para qué sirve <code class="en-linea">key=lambda p: p["precio"]</code> dentro de sorted?',
+   ops:['Para filtrar','Para decirle por cuál criterio ordenar','Para invertir el orden','Para contar'],ok:1,
+   exp:'sorted no puede adivinar por cuál campo de un diccionario quieres ordenar. El key se lo dice. Para invertir está reverse=True.'}
+ ],
+ ejercicios:[
+  {id:'m13e1',consigna:'Cuenta cuántos productos hay por categoria usando un diccionario acumulador, y muestra cada línea con el formato: serum: 2',
+   pista:'Mismo patrón que el ejemplo, pero en vez de sumar un valor, sumas 1. Para recorrer el resultado usa .items().',
+   sintaxis:'d = {}\nfor x in lista:\n    k = x["clave"]\n    if k in d:\n        d[k] += 1\n    else:\n        d[k] = 1',
+   solucion:'conteo = {}\nfor p in productos:\n    c = p["categoria"]\n    if c in conteo:\n        conteo[c] += 1\n    else:\n        conteo[c] = 1\n\nfor categoria, cuantos in conteo.items():\n    print(f"{categoria}: {cuantos}")',inicial:'conteo = {}\n'},
+  {id:'m13e2',consigna:'Muestra las 3 clientas con más compras, en una línea cada una con el formato: 1. Valeria Rios - 5 compras',
+   pista:'Ordena la lista clientas con sorted y key=lambda sobre compras, en reverse. Después recorre las 3 primeras con enumerate.',
+   sintaxis:'top = sorted(lista, key=lambda x: x["clave"], reverse=True)\nfor i, c in enumerate(top[0:3]):',
+   solucion:'top = sorted(clientas, key=lambda c: c["compras"], reverse=True)\nfor i, c in enumerate(top[0:3]):\n    print(f"{i + 1}. {c[\'nombre\']} - {c[\'compras\']} compras")',inicial:''},
+  {id:'m13e3',consigna:'LA TRAMPA. Calcula el precio promedio de los productos de la categoria serum. Muestra solo el número redondeado a 2 decimales. Cuidado: la respuesta rápida está mal.',
+   nota:'Este ejercicio está hecho para que te equivoques. Prueba con lo primero que se te ocurra y mira qué pasa.',
+   pista:'Primero quédate solo con los serums, y después saca el promedio de ESOS. Si promedias los diez productos, estás respondiendo otra pregunta.',
+   sintaxis:'filtrados = [x["col"] for x in lista if x["otra"] == "valor"]\nprint(round(sum(filtrados) / len(filtrados), 2))',
+   solucion:'serums = [p["precio"] for p in productos if p["categoria"] == "serum"]\nprint(round(sum(serums) / len(serums), 2))',
+   trampa:{solucion:'todos = [p["precio"] for p in productos]\nprint(round(sum(todos) / len(todos), 2))',
+     mensaje:'Te salió 77.15, que es el promedio de los <b>diez</b> productos del catálogo. Pero te pedí solo los de categoria serum, que son dos: el Serum Vitamina C a 89 y el Serum Niacinamida a 79. Te faltó filtrar antes de promediar. La respuesta correcta es 84.0.'},
+   inicial:''}
+ ]
+},
+{
+ id:'reto', nivel:'Reto final', titulo:'Reto final: el reporte del lunes',
+ meta:'Cinco preguntas sin pistas de tema, mezclando todo. Así se siente una prueba técnica de verdad.',
+ bloques:[
+  {t:'p',html:'La gerenta de Glow Lab te pide cinco cosas antes de la reunión del lunes. Tienes los datos cargados y nada más. Las pistas siguen ahí: usarlas no es hacer trampa, es lo que hace cualquiera en su trabajo.'},
+  {t:'nota',estilo:'rosa',html:'Antes de escribir cada una, dilo en voz alta: <i>¿qué tengo, qué quiero, y qué paso me lleva de uno al otro?</i> Esa frase ordena la consulta entera y sirve igual en Python que en SQL.'}
+ ],
+ quiz:[],
+ ejercicios:[
+  {id:'r1',consigna:'1. ¿Cuál es el producto más caro del catálogo? Muestra una sola línea con el formato: Mascarilla Oro - S/ 120.00',
+   pista:'Ordena productos por precio en reverse y quédate con el primero, o recorre guardando el máximo. Las dos formas valen.',
+   sintaxis:'top = sorted(lista, key=lambda x: x["clave"], reverse=True)\np = top[0]',
+   solucion:'top = sorted(productos, key=lambda p: p["precio"], reverse=True)\np = top[0]\nprint(f"{p[\'nombre\']} - S/ {p[\'precio\']:.2f}")',inicial:''},
+  {id:'r2',consigna:'2. Escribe una función llamada productos_de que reciba una categoria y devuelva la lista de nombres de esa categoria. Úsala con "limpieza" y muestra el resultado.',
+   pista:'La función recibe el texto de la categoria y adentro usa una comprensión con filtro. No olvides el return.',
+   sintaxis:'def nombre(parametro):\n    return [x["a"] for x in lista if x["b"] == parametro]',
+   solucion:'def productos_de(categoria):\n    return [p["nombre"] for p in productos if p["categoria"] == categoria]\n\nprint(productos_de("limpieza"))',inicial:''},
+  {id:'r3',consigna:'3. ¿Qué porcentaje de las clientas no ha comprado nunca? Muestra una línea así: 25.0% de las clientas no ha comprado',
+   pista:'Cuenta las que tienen compras igual a 0, divide entre el total de clientas y multiplica por 100.',
+   sintaxis:'pct = 100 * cuantas / total\nprint(f"{pct}% ...")',
+   solucion:'sin_compras = [c for c in clientas if c["compras"] == 0]\npct = 100 * len(sin_compras) / len(clientas)\nprint(f"{pct}% de las clientas no ha comprado")',inicial:''},
+  {id:'r4',consigna:'4. Arma un reporte del stock: recorre productos y muestra una línea por cada uno con el formato nombre, dos puntos, y la palabra agotado si el stock es 0, bajo si es menor que 20, u ok en los demás casos. Ejemplo: Contorno de Ojos: agotado',
+   pista:'Un for, y adentro un if con elif y else que decida la etiqueta. Guarda la etiqueta en una variable y muéstrala en el f-string.',
+   sintaxis:'for p in lista:\n    if cond:\n        etiqueta = "a"\n    elif cond2:\n        etiqueta = "b"\n    else:\n        etiqueta = "c"\n    print(f"{p[\'nombre\']}: {etiqueta}")',
+   solucion:'for p in productos:\n    if p["stock"] == 0:\n        etiqueta = "agotado"\n    elif p["stock"] < 20:\n        etiqueta = "bajo"\n    else:\n        etiqueta = "ok"\n    print(f"{p[\'nombre\']}: {etiqueta}")',inicial:''},
+  {id:'r5',consigna:'5. ¿Cuántas clientas hay por ciudad? Usa un diccionario acumulador y muestra una línea por ciudad con el formato: Lima: 2',
+   pista:'Mismo patrón de agrupar del módulo 13: si la ciudad ya está en el diccionario le sumas 1, y si no, la creas con 1.',
+   sintaxis:'d = {}\nfor x in lista:\n    k = x["clave"]\n    if k in d:\n        d[k] += 1\n    else:\n        d[k] = 1\nfor k, v in d.items():\n    print(f"{k}: {v}")',
+   solucion:'conteo = {}\nfor c in clientas:\n    ciudad = c["ciudad"]\n    if ciudad in conteo:\n        conteo[ciudad] += 1\n    else:\n        conteo[ciudad] = 1\n\nfor ciudad, cuantas in conteo.items():\n    print(f"{ciudad}: {cuantas}")',inicial:''}
+ ]
+}
+];
+/* ================= utilidades ================= */
+const $ = (s,c)=> (c||document).querySelector(s);
+const crear = (tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const PALABRAS = ['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'];
+const FUNCIONES = ['print','len','range','sum','min','max','round','sorted','enumerate','type','str','int','float','bool','list','dict','set','tuple','abs','zip','map','filter','append','remove','insert','pop','keys','values','items','get','upper','lower','strip','replace','title','split','join','format'];
+
+function resaltar(codigo){
+  let t = esc(codigo);
+  // Los textos y comentarios se apartan primero, para no colorear palabras dentro de
+  // ellos. El marcador usa un caracter de uso privado, SIN digitos: si llevara numeros,
+  // el coloreado de numeros lo rompe y el texto original se pierde.
+  const guardadas = [];
+  const apartar = (envoltura) => (m) => {
+    guardadas.push('<span class="'+envoltura+'">'+m+'</span>');
+    return '\u0001' + String.fromCharCode(0xE000 + guardadas.length - 1) + '\u0001';
+  };
+  t = t.replace(/(#[^\n]*)/g, apartar('c'));
+  t = t.replace(/(f?"""[\s\S]*?"""|f?"[^"\n]*"|f?'[^'\n]*')/g, apartar('s'));
+  t = t.replace(new RegExp('\\b('+PALABRAS.join('|')+')\\b','g'), '<span class="k">$1</span>');
+  t = t.replace(new RegExp('\\b('+FUNCIONES.join('|')+')(?=\\s*\\()','g'), '<span class="f">$1</span>');
+  t = t.replace(/\b(\d+\.?\d*)\b/g, '<span class="n">$1</span>');
+  t = t.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> guardadas[ch.charCodeAt(0) - 0xE000]);
+  return t;
+}
+
+function brillitos(caja,n){
+  if(!caja) return;
+  const pos=[[6,12],[22,72],[48,8],[70,58],[88,22],[36,88],[58,34],[12,46],[80,80],[94,52]];
+  for(let i=0;i<n;i++){
+    const [x,y]=pos[i%pos.length];
+    const b=crear('span','brillo');
+    const tam=[9,12,15,8,11][i%5];
+    b.style.left=x+'%'; b.style.top=y+'%'; b.style.animationDelay=(i*0.45)+'s';
+    b.innerHTML='<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 7 4.4 10.8 12 12-7.6 1.2-11.4 5-12 12-.6-7-4.4-10.8-12-12C7.6 10.8 11.4 7 12 0z" fill="currentColor"/></svg>';
+    caja.appendChild(b);
+  }
+}
+
+/* ================= motor de Python (Pyodide) ================= */
+let pyodide = null;
+let estadoMotor = 'cargando';   // cargando | listo | falla
+let promesaMotor = null;
+const avisosMotor = [];
+
+function alCambiarMotor(fn){
+  avisosMotor.push(fn);
+  fn(estadoMotor);
+}
+function fijarEstado(nuevo, detalle){
+  estadoMotor = nuevo;
+  const caja = $('#estadoMotor');
+  if(caja){
+    caja.classList.toggle('listo', nuevo==='listo');
+    caja.classList.toggle('falla', nuevo==='falla');
+    const giro = $('.girando', caja);
+    if(giro && nuevo!=='cargando') giro.remove();
+    const txt = $('#estadoMotorTexto');
+    if(txt){
+      if(nuevo==='listo') txt.innerHTML = '<b>Python listo.</b> Ya puedes ejecutar código en cualquier módulo.';
+      else if(nuevo==='falla') txt.innerHTML = '<b>No se pudo cargar Python.</b> ' + esc(detalle||'') + ' Revisa tu conexión y recarga la página. Mientras tanto, el curso se puede leer igual: cada ejemplo trae su resultado explicado en el texto.';
+    }
+  }
+  avisosMotor.forEach(f=>{ try{ f(nuevo); }catch(e){} });
+}
+
+function cargarMotor(){
+  if(promesaMotor) return promesaMotor;
+  promesaMotor = (async ()=>{
+    if(typeof loadPyodide === 'undefined') throw new Error('No se pudo descargar Pyodide desde internet.');
+    pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/npm/pyodide@314.0.7/' });
+    await pyodide.runPythonAsync(PREAMBULO);
+    fijarEstado('listo');
+    return pyodide;
+  })().catch(e=>{
+    fijarEstado('falla', String(e && e.message || e));
+    throw e;
+  });
+  return promesaMotor;
+}
+
+// Ejecuta codigo en un espacio limpio, con los datos de Glow Lab ya cargados.
+async function correrPython(codigo){
+  await cargarMotor();
+  let salida = '';
+  pyodide.setStdout({ batched: t => { salida += t + '\n'; } });
+  pyodide.setStderr({ batched: t => { salida += t + '\n'; } });
+  const espacio = pyodide.globals.get('dict')();
+  try{
+    await pyodide.runPythonAsync(PREAMBULO, { globals: espacio });
+    await pyodide.runPythonAsync(codigo, { globals: espacio });
+    return { salida: salida.replace(/\n+$/,''), error: null };
+  }catch(e){
+    return { salida: salida.replace(/\n+$/,''), error: traducirError(String(e && e.message || e)) };
+  }finally{
+    try{ espacio.destroy(); }catch(e){}
+    pyodide.setStdout({}); pyodide.setStderr({});
+  }
+}
+
+// Deja solo la parte util del error y le agrega una pista en espanol.
+function traducirError(texto){
+  const lineas = String(texto).trim().split('\n');
+  let ultima = lineas[lineas.length-1] || texto;
+  const pistas = [
+    [/SyntaxError/,       'Error de escritura: revisa comillas, paréntesis o los dos puntos al final de la línea.'],
+    [/IndentationError/,  'Error de sangría: lo que va dentro de un if, un for o una función necesita 4 espacios al inicio.'],
+    [/NameError/,         'Usaste un nombre que no existe. Revisa que esté bien escrito (Python distingue mayúsculas) y que lo hayas creado antes.'],
+    [/TypeError/,         'Mezclaste tipos que no se pueden mezclar. Casi siempre es texto con número: convierte con str() o usa un f-string.'],
+    [/IndexError/,        'Pediste una posición que no existe. Recuerda que se cuenta desde 0, así que la última es len(lista) menos 1.'],
+    [/KeyError/,          'Ese diccionario no tiene esa clave. Revisa cómo está escrita, o usa .get() para no romperte.'],
+    [/ZeroDivisionError/, 'Intentaste dividir entre cero.'],
+    [/ValueError/,        'El valor no sirve para esa operación. Por ejemplo, int("abc") no se puede convertir.'],
+    [/AttributeError/,    'Ese valor no tiene ese método. Revisa de qué tipo es con type().'],
+  ];
+  let pista = '';
+  for(const [re, texto2] of pistas){ if(re.test(ultima)){ pista = texto2; break; } }
+  return { mensaje: ultima.trim(), pista, completo: lineas.slice(-12).join('\n') };
+}
+/* ================= progreso ================= */
+const CLAVE = 'pythonglow.progreso.v1';
+let PROGRESO = {};
+function cargarProgreso(){
+  try{ const c = localStorage.getItem(CLAVE); PROGRESO = c ? JSON.parse(c) : {}; }catch(e){ PROGRESO = {}; }
+  if(typeof PROGRESO !== 'object' || !PROGRESO) PROGRESO = {};
+}
+function guardarProgreso(){ try{ localStorage.setItem(CLAVE, JSON.stringify(PROGRESO)); }catch(e){} }
+function marcar(id){ if(!PROGRESO[id]){ PROGRESO[id]=1; guardarProgreso(); pintarProgreso(); } }
+function totalItems(){ return MODULOS.reduce((a,m)=> a + (m.ejercicios||[]).length + (m.quiz||[]).length, 0); }
+function hechosDe(m){
+  const ids = (m.ejercicios||[]).map(e=>e.id).concat((m.quiz||[]).map((q,i)=> m.id+'q'+i));
+  return ids.filter(i=>PROGRESO[i]).length;
+}
+function moduloCompleto(m){
+  const tot = (m.ejercicios||[]).length + (m.quiz||[]).length;
+  return tot>0 && hechosDe(m)===tot;
+}
+function pintarProgreso(){
+  const hechos = Object.keys(PROGRESO).length;
+  const pct = Math.min(100, Math.round(100*hechos/totalItems()));
+  $('#progresoRelleno').style.width = pct+'%';
+  $('#progresoTexto').textContent = pct+'%';
+  $('#barraProgreso').setAttribute('aria-valuenow', pct);
+  document.querySelectorAll('.chip[data-i]').forEach((ch,i)=>{
+    if(MODULOS[i]) ch.classList.toggle('hecho', moduloCompleto(MODULOS[i]));
+  });
+  const cert = $('#certificadoCaja');
+  if(cert) pintarCertificado(cert);
+}
+
+/* ================= comparar salidas ================= */
+function normalizar(texto){
+  return String(texto==null?'':texto)
+    .replace(/\r/g,'')
+    .split('\n')
+    .map(l=> l.replace(/\s+$/,''))
+    .filter((l,i,a)=> !(l==='' && i===a.length-1))
+    .join('\n')
+    .trim();
+}
+
+/* ================= consola de salida ================= */
+function pintarSalida(caja, res, etiqueta){
+  caja.classList.remove('oculto');
+  caja.innerHTML = '';
+  caja.appendChild(crear('div','resumen', etiqueta || 'Resultado'));
+  if(res.error){
+    const pre = crear('pre','consola rota');
+    pre.textContent = res.error.completo;
+    caja.appendChild(pre);
+    if(res.error.pista) caja.appendChild(crear('p','mensaje info','<b>Qué suele significar:</b> '+esc(res.error.pista)));
+    if(res.salida) {
+      caja.appendChild(crear('p','pie-tabla','Alcanzó a mostrar esto antes de romperse:'));
+      const antes = crear('pre','consola');
+      antes.textContent = res.salida;
+      caja.appendChild(antes);
+    }
+    return;
+  }
+  const pre = crear('pre','consola');
+  if(res.salida === ''){
+    pre.classList.add('vacia');
+    pre.textContent = 'El código se ejecutó bien, pero no mostró nada. ¿Te faltó un print?';
+  }else{
+    pre.textContent = res.salida;
+  }
+  caja.appendChild(pre);
+}
+
+/* ================= bloque de codigo ================= */
+function bloqueCodigo(b){
+  const caja = crear('div','codigo');
+  const cab = crear('div','codigo-cab','<span class="et">'+esc(b.titulo||'Python')+'</span>');
+  const acc = crear('div','acciones');
+  cab.appendChild(acc);
+  caja.appendChild(cab);
+  const pre = crear('pre','', '<code>'+resaltar(b.py)+'</code>');
+  caja.appendChild(pre);
+  const salida = crear('div','salida oculto');
+  if(b.ejecutable){
+    const bEj = crear('button','btn chico','▶ Ejecutar');
+    bEj.type='button';
+    const bEd = crear('button','btn fantasma chico','✎ Editar');
+    bEd.type='button';
+    acc.appendChild(bEj); acc.appendChild(bEd);
+    let ta = null;
+    alCambiarMotor(estado=>{
+      bEj.disabled = (estado !== 'listo');
+      if(estado==='cargando') bEj.textContent = '▶ Cargando…';
+      else if(estado==='falla') bEj.textContent = '▶ No disponible';
+      else bEj.textContent = '▶ Ejecutar';
+    });
+    bEj.addEventListener('click', async ()=>{
+      bEj.disabled = true; bEj.textContent = '▶ Ejecutando…';
+      const res = await correrPython(ta ? ta.value : b.py);
+      pintarSalida(salida, res, b.esperaError ? 'Este ejemplo falla a propósito' : 'Resultado');
+      bEj.disabled = false; bEj.textContent = '▶ Ejecutar';
+    });
+    bEd.addEventListener('click',()=>{
+      if(ta) return;
+      ta = crear('textarea','editor');
+      ta.value = b.py; ta.spellcheck=false;
+      ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off');
+      ta.setAttribute('aria-label','Editar este ejemplo');
+      ta.rows = Math.min(16, b.py.split('\n').length + 1);
+      pre.replaceWith(ta);
+      bEd.remove();
+      permitirTab(ta);
+    });
+    caja.appendChild(salida);
+  }
+  return caja;
+}
+
+// En un textarea, Tab deberia indentar en vez de saltar de campo.
+function permitirTab(ta){
+  ta.addEventListener('keydown', ev=>{
+    if(ev.key !== 'Tab') return;
+    ev.preventDefault();
+    const ini = ta.selectionStart, fin = ta.selectionEnd;
+    ta.value = ta.value.slice(0,ini) + '    ' + ta.value.slice(fin);
+    ta.selectionStart = ta.selectionEnd = ini + 4;
+  });
+}
+
+/* ================= ejercicios ================= */
+function bloqueEjercicio(ej, indice){
+  const caja = crear('div','ejercicio');
+  const titulo = crear('div','consigna');
+  titulo.innerHTML = '<span class="et">Ejercicio '+(indice+1)+'</span>' + esc(ej.consigna);
+  if(PROGRESO[ej.id]) titulo.innerHTML += '<span class="insignia">✓ resuelto</span>';
+  caja.appendChild(titulo);
+  if(ej.nota) caja.appendChild(crear('div','nota', ej.nota));
+
+  const lab = crear('div','lab');
+  lab.innerHTML = '<div class="lab-cab"><b>Tu código</b></div>';
+  const ta = crear('textarea','editor');
+  ta.value = ej.inicial || '';
+  ta.spellcheck = false; ta.rows = 7;
+  ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off');
+  ta.setAttribute('aria-label','Escribe aquí tu código de Python');
+  ta.id = 'ed_' + ej.id;
+  permitirTab(ta);
+  lab.appendChild(ta);
+  const acciones = crear('div','lab-acciones');
+  lab.appendChild(acciones);
+  const salida = crear('div','salida oculto');
+  lab.appendChild(salida);
+  caja.appendChild(lab);
+
+  const ayudas = crear('div','');
+  const panel = (etiqueta, contenido, esCodigo)=>{
+    const p = crear('div','ayuda oculto');
+    p.innerHTML = '<h5>'+etiqueta+'</h5>' + (esCodigo ? '<pre><code>'+resaltar(contenido)+'</code></pre>' : '<p>'+contenido+'</p>');
+    ayudas.appendChild(p);
+    return p;
+  };
+  const pPista = panel('Pista', esc(ej.pista));
+  const pSintaxis = panel('Forma de la solución', ej.sintaxis, true);
+  const pSolucion = panel('Solución', ej.solucion, true);
+
+  const bEj = crear('button','btn fantasma chico','▶ Ejecutar'); bEj.type='button';
+  const bRev = crear('button','btn chico','✓ Revisar'); bRev.type='button';
+  alCambiarMotor(estado=>{
+    const ok = estado==='listo';
+    bEj.disabled = !ok; bRev.disabled = !ok;
+    if(estado==='cargando'){ bEj.textContent='▶ Cargando…'; bRev.textContent='✓ Cargando…'; }
+    else if(estado==='falla'){ bEj.textContent='▶ No disponible'; bRev.textContent='✓ No disponible'; }
+    else { bEj.textContent='▶ Ejecutar'; bRev.textContent='✓ Revisar'; }
+  });
+  bEj.addEventListener('click', async ()=>{
+    bEj.disabled=true;
+    const res = await correrPython(ta.value);
+    pintarSalida(salida, res, 'Lo que muestra tu código');
+    bEj.disabled=false;
+  });
+  bRev.addEventListener('click', async ()=>{
+    bRev.disabled=true; bRev.textContent='✓ Revisando…';
+    const mia = await correrPython(ta.value);
+    pintarSalida(salida, mia, 'Lo que muestra tu código');
+    if(!mia.error){
+      const buena = await correrPython(ej.solucion);
+      if(normalizar(mia.salida) === normalizar(buena.salida) && normalizar(buena.salida) !== ''){
+        salida.appendChild(crear('p','mensaje ok','<b>¡Correcto!</b> Tu código muestra exactamente lo que se pedía.'));
+        marcar(ej.id);
+        if(!$('.insignia',titulo)) titulo.appendChild(crear('span','insignia','✓ resuelto'));
+      }else if(ej.trampa){
+        const caida = await correrPython(ej.trampa.solucion);
+        if(normalizar(mia.salida) === normalizar(caida.salida)){
+          salida.appendChild(crear('p','mensaje mal','<b>Caíste en la trampa, y es la más común de todas.</b> '+ej.trampa.mensaje));
+        }else{
+          salida.appendChild(crear('p','mensaje mal', comparar(mia.salida, buena.salida)));
+        }
+      }else{
+        salida.appendChild(crear('p','mensaje mal', comparar(mia.salida, buena.salida)));
+      }
+    }
+    bRev.disabled=false; bRev.textContent='✓ Revisar';
+  });
+
+  const bPista = crear('button','btn fantasma chico','💡 Pista'); bPista.type='button';
+  bPista.addEventListener('click',()=> pPista.classList.toggle('oculto'));
+  const bSin = crear('button','btn fantasma chico','📐 Sintaxis'); bSin.type='button';
+  bSin.addEventListener('click',()=> pSintaxis.classList.toggle('oculto'));
+  const bSol = crear('button','btn oro chico','✨ Solución'); bSol.type='button';
+  bSol.addEventListener('click',()=>{
+    pSolucion.classList.toggle('oculto');
+    if(!pSolucion.classList.contains('oculto') && !$('.copiar',pSolucion)){
+      const bc = crear('button','btn fantasma chico copiar','Copiar al editor'); bc.type='button';
+      bc.style.marginTop='8px';
+      bc.addEventListener('click',()=>{ ta.value = ej.solucion; ta.focus(); });
+      pSolucion.appendChild(bc);
+    }
+  });
+  [bEj,bRev,bPista,bSin,bSol].forEach(b=> acciones.appendChild(b));
+  caja.appendChild(ayudas);
+  return caja;
+}
+
+// Explica en que se diferencia lo que salio de lo que se esperaba.
+function comparar(mia, buena){
+  const a = normalizar(mia).split('\n').filter(l=>l!=='');
+  const b = normalizar(buena).split('\n').filter(l=>l!=='');
+  if(normalizar(mia) === '') return '<b>Todavía no.</b> Tu código no mostró nada. ¿Te faltó el print?';
+  if(a.length !== b.length) return '<b>Todavía no.</b> Tu código muestra '+a.length+' línea(s) y se esperaban '+b.length+'. Revisa si te falta filtrar, o si el print está dentro o fuera del bucle.';
+  for(let i=0;i<a.length;i++){
+    if(a[i] !== b[i]){
+      return '<b>Casi.</b> La línea '+(i+1)+' no coincide. Tú muestras <code class="en-linea">'+esc(a[i])+'</code> y se esperaba algo distinto. Revisa el texto exacto, los decimales y las mayúsculas.';
+    }
+  }
+  return '<b>Todavía no.</b> Revisa el orden de las líneas.';
+}
+
+/* ================= quiz ================= */
+function bloqueQuiz(preguntas, moduloId){
+  const caja = crear('section','quiz');
+  caja.appendChild(crear('div','brillos'));
+  brillitos($('.brillos',caja),3);
+  caja.appendChild(crear('h4','','Repaso rápido'));
+  preguntas.forEach((q,i)=>{
+    const id = moduloId+'q'+i;
+    const bloque = crear('div','');
+    bloque.style.marginTop = i===0 ? '6px' : '18px';
+    bloque.appendChild(crear('p','pregunta', (i+1)+'. '+q.p));
+    const ops = crear('div','opciones');
+    const expl = crear('p','mensaje ok oculto', '<b>Por qué:</b> '+esc(q.exp));
+    q.ops.forEach((texto,j)=>{
+      const b = crear('button','opcion','<span class="letra">'+String.fromCharCode(97+j)+'</span><span>'+texto+'</span>');
+      b.type='button';
+      b.addEventListener('click',()=>{
+        if(b.disabled) return;
+        const correcto = j===q.ok;
+        b.classList.add(correcto?'correcta':'incorrecta');
+        if(correcto){
+          ops.querySelectorAll('.opcion').forEach(o=> o.disabled = true);
+          expl.classList.remove('oculto');
+          marcar(id);
+        }else{ b.disabled = true; }
+      });
+      ops.appendChild(b);
+    });
+    if(PROGRESO[id]){
+      ops.querySelectorAll('.opcion').forEach((o,j)=>{ o.disabled=true; if(j===q.ok) o.classList.add('correcta'); });
+      expl.classList.remove('oculto');
+    }
+    bloque.appendChild(ops);
+    bloque.appendChild(expl);
+    caja.appendChild(bloque);
+  });
+  return caja;
+}
+/* ================= widget: los datos de Glow Lab ================= */
+function widgetDatos(){
+  const caja = crear('div','visor');
+  const tabs = crear('div','controles');
+  const cuerpo = crear('div','');
+  const tablas = {
+    productos:{datos:DATOS.productos, desc:'El catálogo. Cada fila es un producto con sus cuatro datos.'},
+    clientas:{datos:DATOS.clientas, desc:'Quién nos compra. La columna compras dice cuántas veces compró.'},
+  };
+  function pintar(cual){
+    tabs.querySelectorAll('.pestana').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.t===cual)));
+    const t = tablas[cual];
+    const cols = Object.keys(t.datos[0]);
+    let h = '<p class="pie-tabla">'+esc(t.desc)+' <b>'+t.datos.length+' filas.</b></p>';
+    h += '<div class="tabla-envoltura"><table><thead><tr>';
+    cols.forEach(c=> h += '<th>'+esc(c)+'</th>');
+    h += '</tr></thead><tbody>';
+    t.datos.forEach(f=>{
+      h += '<tr>';
+      cols.forEach(c=> h += '<td>'+esc(f[c])+'</td>');
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<p class="pie-tabla">En Python esta tabla se llama <code class="en-linea">'+cual+'</code> y la puedes usar en cualquier ejercicio sin escribirla.</p>';
+    cuerpo.innerHTML = h;
+  }
+  Object.keys(tablas).forEach((t,i)=>{
+    const b = crear('button','pestana', t);
+    b.type='button'; b.dataset.t=t;
+    b.setAttribute('aria-pressed', String(i===0));
+    b.addEventListener('click',()=> pintar(t));
+    tabs.appendChild(b);
+  });
+  caja.appendChild(tabs); caja.appendChild(cuerpo);
+  pintar('productos');
+  return caja;
+}
+
+/* ================= widget: posiciones en un texto ================= */
+function widgetPosiciones(){
+  const caja = crear('div','visor');
+  const palabra = 'Mascarilla';
+  const cortes = [
+    {et:'texto[0]',     ini:0, fin:1,  dice:'La primera letra. Siempre es la posición 0, nunca la 1.'},
+    {et:'texto[0:4]',   ini:0, fin:4,  dice:'Desde la 0 incluida hasta antes de la 4. Son 4 letras: las posiciones 0, 1, 2 y 3.'},
+    {et:'texto[4:]',    ini:4, fin:10, dice:'Desde la 4 hasta el final. Si no pones el segundo número, llega hasta el borde.'},
+    {et:'texto[-1]',    ini:9, fin:10, dice:'Los números negativos cuentan desde atrás. El -1 siempre es el último.'},
+    {et:'texto[-4:]',   ini:6, fin:10, dice:'Las últimas 4 letras, sin tener que saber cuánto mide la palabra.'},
+  ];
+  const tabs = crear('div','controles');
+  const cuerpo = crear('div','');
+  function pintar(i){
+    tabs.querySelectorAll('.pestana').forEach((b,j)=> b.setAttribute('aria-pressed', String(i===j)));
+    const c = cortes[i];
+    let h = '<div class="celdas">';
+    for(let k=0;k<palabra.length;k++){
+      const dentro = k>=c.ini && k<c.fin;
+      h += '<div class="celda'+(dentro?' marcada':'')+'">'
+         + '<div class="caja">'+esc(palabra[k])+'</div>'
+         + '<div class="pos">'+k+'</div>'
+         + '<div class="neg">'+(k-palabra.length)+'</div></div>';
+    }
+    h += '</div>';
+    h += '<div class="nota rosa lineas" style="margin-top:14px"><p><b>'+esc(c.et)+'</b> devuelve <code class="en-linea">"'+esc(palabra.slice(c.ini,c.fin))+'"</code></p><p>'+esc(c.dice)+'</p></div>';
+    cuerpo.innerHTML = h;
+  }
+  cortes.forEach((c,i)=>{
+    const b = crear('button','pestana', c.et);
+    b.type='button';
+    b.setAttribute('aria-pressed', String(i===0));
+    b.addEventListener('click',()=> pintar(i));
+    tabs.appendChild(b);
+  });
+  caja.appendChild(crear('p','pie-tabla','Abajo está la palabra <code class="en-linea">"Mascarilla"</code>. El número de arriba es la posición normal y el de abajo la posición contando desde atrás.'));
+  caja.appendChild(tabs); caja.appendChild(cuerpo);
+  pintar(0);
+  return caja;
+}
+
+/* ================= widget: posiciones en una lista ================= */
+function widgetLista(){
+  const caja = crear('div','visor');
+  const lista = ['serum','crema','limpieza','aceite'];
+  const casos = [
+    {et:'categorias[0]',   marca:[0],       dice:'El primero. Se cuenta desde cero, siempre.'},
+    {et:'categorias[2]',   marca:[2],       dice:'El tercero, no el segundo. Esa resta de uno es la que más confunde al principio.'},
+    {et:'categorias[-1]',  marca:[3],       dice:'El último, sin importar cuántos haya.'},
+    {et:'categorias[1:3]', marca:[1,2],     dice:'Desde la 1 incluida hasta antes de la 3. Devuelve una lista nueva, no un solo elemento.'},
+    {et:'categorias[4]',   marca:[],        dice:'ERROR. La lista tiene 4 elementos, en las posiciones 0, 1, 2 y 3. La posición 4 no existe y Python lanza un IndexError.', roto:true},
+  ];
+  const tabs = crear('div','controles');
+  const cuerpo = crear('div','');
+  function pintar(i){
+    tabs.querySelectorAll('.pestana').forEach((b,j)=> b.setAttribute('aria-pressed', String(i===j)));
+    const c = casos[i];
+    let h = '<div class="celdas">';
+    lista.forEach((v,k)=>{
+      const dentro = c.marca.indexOf(k)>=0;
+      h += '<div class="celda'+(dentro?' marcada':'')+'">'
+         + '<div class="caja">'+esc(v)+'</div>'
+         + '<div class="pos">'+k+'</div>'
+         + '<div class="neg">'+(k-lista.length)+'</div></div>';
+    });
+    h += '</div>';
+    const resultado = c.roto ? '<b style="color:var(--error)">IndexError</b>'
+      : '<code class="en-linea">'+esc(c.marca.length===1 ? '"'+lista[c.marca[0]]+'"' : JSON.stringify(c.marca.map(k=>lista[k])).replace(/"/g,"'"))+'</code>';
+    h += '<div class="nota '+(c.roto?'':'rosa')+' lineas" style="margin-top:14px"><p><b>'+esc(c.et)+'</b> devuelve '+resultado+'</p><p>'+esc(c.dice)+'</p></div>';
+    cuerpo.innerHTML = h;
+  }
+  casos.forEach((c,i)=>{
+    const b = crear('button','pestana', c.et);
+    b.type='button';
+    b.setAttribute('aria-pressed', String(i===0));
+    b.addEventListener('click',()=> pintar(i));
+    tabs.appendChild(b);
+  });
+  caja.appendChild(tabs); caja.appendChild(cuerpo);
+  pintar(0);
+  return caja;
+}
+
+/* ================= widget: tabla = lista de diccionarios ================= */
+function widgetTabla(){
+  const caja = crear('div','visor');
+  const cuerpo = crear('div','');
+  const filas = DATOS.productos.slice(0,4);
+  let seleccion = {fila:0, col:'nombre'};
+  function pintar(){
+    const cols = Object.keys(filas[0]);
+    let h = '<p class="pie-tabla">Toca cualquier celda y abajo te digo cómo se escribe en Python.</p>';
+    h += '<div class="tabla-envoltura"><table><thead><tr><th>fila</th>';
+    cols.forEach(c=> h += '<th>'+esc(c)+'</th>');
+    h += '</tr></thead><tbody>';
+    filas.forEach((f,i)=>{
+      h += '<tr><td style="color:var(--oro);font-weight:700">'+i+'</td>';
+      cols.forEach(c=>{
+        const sel = (seleccion.fila===i && seleccion.col===c);
+        h += '<td data-f="'+i+'" data-c="'+esc(c)+'" style="cursor:pointer'+(sel?';background:#FFF4D6;font-weight:700':'')+'">'+esc(f[c])+'</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    const valor = filas[seleccion.fila][seleccion.col];
+    const comillas = typeof valor === 'string' ? '"'+valor+'"' : valor;
+    h += '<div class="codigo" style="margin-top:14px"><pre><code>'
+       + resaltar('productos['+seleccion.fila+']["'+seleccion.col+'"]\n# devuelve: '+comillas)
+       + '</code></pre></div>';
+    h += '<div class="nota rosa lineas"><p>Primero <code class="en-linea">['+seleccion.fila+']</code> saca la fila entera de la lista.</p>'
+       + '<p>Después <code class="en-linea">["'+esc(seleccion.col)+'"]</code> saca esa columna de la fila.</p>'
+       + '<p>Se lee de izquierda a derecha, un paso a la vez.</p></div>';
+    cuerpo.innerHTML = h;
+    cuerpo.querySelectorAll('td[data-f]').forEach(td=>{
+      td.addEventListener('click',()=>{ seleccion = {fila:Number(td.dataset.f), col:td.dataset.c}; pintar(); });
+    });
+  }
+  caja.appendChild(cuerpo);
+  pintar();
+  return caja;
+}
+
+/* ================= widget: el bucle paso a paso ================= */
+function widgetBucle(){
+  const caja = crear('div','visor');
+  const items = DATOS.productos.slice(0,4);
+  const pasos = [];
+  let total = 0;
+  items.forEach((p,i)=>{
+    const antes = total;
+    total = Math.round((total + p.precio)*100)/100;
+    pasos.push({i, nombre:p.nombre, precio:p.precio, antes, despues:total});
+  });
+  const codigo = 'total = 0\n\nfor p in productos:\n    total = total + p["precio"]\n\nprint(total)';
+  const barra = crear('div','barra-pasos');
+  const cuerpo = crear('div','');
+  function pintar(k){
+    barra.querySelectorAll('.paso-n').forEach((b,j)=> b.setAttribute('aria-pressed', String(k===j)));
+    let h = '<div class="codigo" style="margin-top:0"><pre><code>'+resaltar(codigo)+'</code></pre></div>';
+    if(k < 0){
+      h += '<div class="nota rosa lineas"><p><b>Antes de empezar.</b></p>'
+         + '<p>La variable <code class="en-linea">total</code> se crea en 0, <b>fuera</b> del bucle. Si la crearas adentro, se reiniciaría en cada vuelta.</p></div>';
+    }else{
+      const p = pasos[k];
+      h += '<div class="vuelta">'
+         + '<span class="et">vuelta</span><span>'+(k+1)+' de '+pasos.length+'</span>'
+         + '<span class="et">p vale</span><span>el diccionario de <code>'+esc(p.nombre)+'</code></span>'
+         + '<span class="et">p["precio"]</span><span><code>'+p.precio+'</code></span>'
+         + '<span class="et">total antes</span><span><code>'+p.antes+'</code></span>'
+         + '<span class="et">total después</span><span><code>'+p.despues+'</code></span>'
+         + '</div>';
+      h += '<div class="nota rosa lineas"><p>En esta vuelta Python toma <b>'+esc(p.nombre)+'</b>, le pide su precio, y se lo suma a lo que ya llevaba.</p>'
+         + '<p><code class="en-linea">'+p.antes+' + '+p.precio+' = '+p.despues+'</code></p></div>';
+    }
+    cuerpo.innerHTML = h;
+  }
+  const bInicio = crear('button','paso-n','0'); bInicio.type='button';
+  bInicio.title='Antes de empezar';
+  bInicio.addEventListener('click',()=> pintar(-1));
+  barra.appendChild(bInicio);
+  pasos.forEach((p,k)=>{
+    const b = crear('button','paso-n', String(k+1)); b.type='button';
+    b.title='Vuelta '+(k+1);
+    b.addEventListener('click',()=> pintar(k));
+    barra.appendChild(b);
+  });
+  caja.appendChild(crear('p','pie-tabla','Este bucle suma los precios de los 4 primeros productos. Toca cada número para ver qué pasa en esa vuelta.'));
+  caja.appendChild(barra);
+  caja.appendChild(cuerpo);
+  pintar(-1);
+  barra.querySelectorAll('.paso-n')[0].setAttribute('aria-pressed','true');
+  return caja;
+}
+
+/* ================= certificado ================= */
+function pintarCertificado(caja){
+  const hechos = Object.keys(PROGRESO).length;
+  const total = totalItems();
+  const pct = Math.round(100*hechos/total);
+  const completo = hechos >= total;
+  caja.innerHTML = '';
+  const tarjeta = crear('div','certificado');
+  tarjeta.appendChild(crear('div','brillos'));
+  const cont = crear('div','');
+  cont.style.position='relative';
+  if(completo){
+    cont.innerHTML = '<p class="sello">✦ Parte 1 completada ✦</p><h3>Ya sabes Python</h3>'
+      + '<p style="color:var(--tinta-suave);margin-top:8px">Resolviste los '+total+' ejercicios y preguntas. '
+      + 'Tienes los cimientos: listas, diccionarios, bucles y funciones. Eso es justo lo que pandas da por sabido. '
+      + 'Ya puedes pasar a la parte 2.</p>';
+  }else{
+    cont.innerHTML = '<p class="sello">Tu avance</p><h3>'+pct+'% de la parte 1</h3>'
+      + '<p style="color:var(--tinta-suave);margin-top:8px">Llevas <b style="color:var(--rosa-fuerte)">'+hechos+'</b> de '+total+' ejercicios y preguntas resueltos. '
+      + 'Cuando llegues al 100%, este recuadro cambia.</p>';
+  }
+  tarjeta.appendChild(cont);
+  caja.appendChild(tarjeta);
+  brillitos($('.brillos',tarjeta), completo ? 8 : 4);
+}
+function widgetCertificado(){
+  const caja = crear('div','');
+  caja.id = 'certificadoCaja';
+  pintarCertificado(caja);
+  return caja;
+}
+/* ================= render de modulos ================= */
+const WIDGETS = {datos:widgetDatos, posiciones:widgetPosiciones, lista:widgetLista,
+                 tabla:widgetTabla, bucle:widgetBucle, certificado:widgetCertificado};
+let actual = 0;
+
+function bloqueA(b){
+  if(b.t==='p') return crear('p','',b.html);
+  if(b.t==='h') return crear('h3','',esc(b.txt));
+  if(b.t==='nota') return crear('div','nota'+(b.estilo==='rosa'?' rosa':''), b.html);
+  if(b.t==='lista'){
+    const ul = crear('ul','lista'+(b.num?' numerada':''));
+    b.items.forEach(i=> ul.appendChild(crear('li','',i)));
+    return ul;
+  }
+  if(b.t==='tabla'){
+    let h = '<div class="tabla-envoltura"><table><thead><tr>';
+    b.cols.forEach(c=> h += '<th>'+c+'</th>');
+    h += '</tr></thead><tbody>';
+    b.filas.forEach(f=>{
+      h += '<tr>';
+      f.forEach((c,i)=> h += '<td style="white-space:normal'+(i===0?';font-family:var(--mono);color:var(--rosa-fuerte);font-size:.82rem':'')+'">'+c+'</td>');
+      h += '</tr>';
+    });
+    return crear('div','', h+'</tbody></table></div>');
+  }
+  if(b.t==='codigo') return bloqueCodigo(b);
+  if(b.t==='widget' && WIDGETS[b.w]) return WIDGETS[b.w]();
+  return crear('div','');
+}
+
+function renderModulo(i){
+  actual = Math.max(0, Math.min(MODULOS.length-1, i));
+  const m = MODULOS[actual];
+  const vista = $('#vista');
+  vista.innerHTML = '';
+  const cab = crear('header','modulo-cab');
+  cab.appendChild(crear('div','brillos'));
+  const ch = crear('div','');
+  ch.style.position = 'relative';
+  const numero = m.id==='reto' ? 'Reto final' : 'Módulo '+String(actual+1).padStart(2,'0');
+  ch.innerHTML = '<p class="ojal">'+numero+' · '+esc(m.nivel)+'</p>';
+  ch.appendChild(crear('h2','',esc(m.titulo)));
+  ch.appendChild(crear('p','meta-modulo',esc(m.meta)));
+  cab.appendChild(ch);
+  vista.appendChild(cab);
+  brillitos($('.brillos',cab),4);
+
+  const cuerpo = crear('div','bloque');
+  (m.bloques||[]).forEach(b=> cuerpo.appendChild(bloqueA(b)));
+  vista.appendChild(cuerpo);
+
+  if((m.quiz||[]).length) vista.appendChild(bloqueQuiz(m.quiz, m.id));
+
+  if((m.ejercicios||[]).length){
+    const h = crear('h3','','Practica');
+    h.style.marginTop = '26px';
+    vista.appendChild(h);
+    vista.appendChild(crear('p','meta-modulo','Escribe tu código y dale a Revisar. Si te trabas, las pistas están ahí para usarse: no es hacer trampa.'));
+    m.ejercicios.forEach((e,k)=> vista.appendChild(bloqueEjercicio(e,k)));
+  }
+
+  if(m.id==='reto') vista.appendChild(widgetCertificado());
+
+  $('#posicionTexto').textContent = (actual+1)+' / '+MODULOS.length;
+  $('#btnAnterior').disabled = actual===0;
+  $('#btnSiguiente').disabled = actual===MODULOS.length-1;
+  document.querySelectorAll('.chip[data-i]').forEach((c,j)=> c.setAttribute('aria-current', String(j===actual)));
+  const chip = document.querySelectorAll('.chip[data-i]')[actual];
+  if(chip && chip.scrollIntoView) chip.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  pintarProgreso();
+  try{ history.replaceState(null,'','#'+m.id); }catch(e){}
+}
+
+function irA(i, desplazar){
+  renderModulo(i);
+  if(desplazar){
+    $('#portada').classList.add('oculto');
+    const y = $('#contenedorModulo').getBoundingClientRect().top + window.pageYOffset - 92;
+    window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+  }
+}
+
+function construirRiel(){
+  const riel = $('#riel');
+  const inicio = crear('button','chip inicio','✦ Inicio');
+  inicio.type = 'button';
+  inicio.addEventListener('click',()=>{
+    $('#portada').classList.remove('oculto');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  riel.appendChild(inicio);
+  MODULOS.forEach((m,i)=>{
+    const b = crear('button','chip', m.id==='reto' ? '★ Reto final' : (i+1)+'. '+m.titulo.split(':')[0]);
+    b.type = 'button';
+    b.dataset.i = i;
+    b.setAttribute('aria-current', String(i===0));
+    b.addEventListener('click',()=> irA(i,true));
+    riel.appendChild(b);
+  });
+}
+
+function iniciar(){
+  cargarProgreso();
+  construirRiel();
+  brillitos($('#brillosPortada'),9);
+  brillitos($('#brillosPie'),4);
+  let inicial = 0;
+  const h = (location.hash||'').replace('#','');
+  const idx = MODULOS.findIndex(m=> m.id===h);
+  if(idx>=0) inicial = idx;
+  renderModulo(inicial);
+  $('#btnAnterior').addEventListener('click',()=> irA(actual-1,true));
+  $('#btnSiguiente').addEventListener('click',()=> irA(actual+1,true));
+  $('#btnEmpezar').addEventListener('click',()=> irA(0,true));
+  $('#btnSeguir').addEventListener('click',()=>{
+    let destino = MODULOS.findIndex(m=> !moduloCompleto(m));
+    if(destino<0) destino = MODULOS.length-1;
+    irA(destino,true);
+  });
+  $('#btnReiniciar').addEventListener('click',()=>{
+    PROGRESO = {};
+    guardarProgreso();
+    renderModulo(actual);
+  });
+  cargarMotor().catch(()=>{});
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar);
+else iniciar();
+</script>
+</body>
+</html>

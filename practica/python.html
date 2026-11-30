@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python de Cero a Pro — Glow STEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --blanco:#FFFFFF;--rosa-fuerte:#D81B7E;--rosa:#FF5FA2;--rosa-suave:#FFF2F8;
+  --rosa-borde:#F8D3E5;--oro:#B88A1F;--oro-claro:#F3D27C;--tinta:#3B2435;
+  --tinta-suave:#7C5E6E;--exito:#1A8F6A;
+  --display:'Playfair Display',Georgia,serif;--cuerpo:'Nunito','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--cuerpo);color:var(--tinta);background:var(--blanco);line-height:1.6;padding:0}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 40px}
+.cinta{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--oro);background:#FFFBF0;border:1px solid #F3E3BE;border-radius:99px;padding:5px 14px}
+h1{font-family:var(--display);font-size:clamp(1.8rem,7vw,2.8rem);color:var(--rosa-fuerte);line-height:1.15;margin:14px 0 10px;text-align:center}
+h1 em{font-style:italic;color:var(--oro)}
+.sub{color:var(--tinta-suave);text-align:center;max-width:48ch;margin:0 auto 24px;font-size:1rem}
+.portada{text-align:center;padding-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:8px}
+.card{border:1px solid var(--rosa-borde);border-radius:18px;padding:18px 16px;background:var(--blanco);
+  text-decoration:none;color:var(--tinta);transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+a.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px -10px rgba(216,27,126,.35)}
+.card .n{font-family:var(--display);font-size:1.6rem;color:var(--oro);line-height:1}
+.card b{display:block;color:var(--rosa-fuerte);font-size:1rem;margin-top:3px}
+.card small{display:block;color:var(--tinta-suave);font-size:.86rem;margin-top:4px;line-height:1.4}
+.card .badge{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:800;
+  border-radius:99px;padding:3px 10px;margin-top:8px}
+.badge.lista{background:#EAF9F3;color:var(--exito);border:1px solid #BCE8D8}
+.badge.pronto{background:#FFF8E8;color:#A86A00;border:1px solid #F3E3BE}
+.card.bloqueada{opacity:.55;pointer-events:none}
+.brillos{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.brillo{position:absolute;color:var(--oro-claro);opacity:.7}
+.brillo svg{display:block}
+.contenido{position:relative;z-index:1}
+.sep{margin:28px 0 12px;font-family:var(--display);font-size:1.1rem;color:var(--rosa-fuerte);font-weight:700}
+.pie{text-align:center;color:var(--tinta-suave);font-size:.84rem;margin-top:30px;padding-top:18px;border-top:1px solid var(--rosa-borde)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="portada">
+    <div class="brillos" id="brillos" aria-hidden="true"></div>
+    <div class="contenido">
+      <span class="cinta">✦ 6 partes ✦ De cero a experta</span>
+      <h1>Python de cero a <em>pro</em></h1>
+      <p class="sub">Tu camino completo desde tu primer print hasta machine learning. Cada parte tiene Python real corriendo en la página: escribes, ejecutas y ves el resultado al instante.</p>
+    </div>
+  </div>
+
+  <p class="sep">Elige tu parte</p>
+  <div class="grid">
+    <a class="card" href="python-parte1.html">
+      <div class="n">01</div>
+      <b>Lo básico de Python</b>
+      <small>Variables, texto, listas, diccionarios, if/for, funciones. 14 módulos.</small>
+      <span class="badge lista">✓ Disponible</span>
+    </a>
+    <a class="card" href="python-parte2.html">
+      <div class="n">02</div>
+      <b>pandas: tus datos en tablas</b>
+      <small>DataFrames, filtrar, groupby, merge, tu primer análisis. 12 módulos.</small>
+      <span class="badge lista">✓ Disponible</span>
+    </a>
+    <div class="card bloqueada">
+      <div class="n">03</div>
+      <b>Visualización</b>
+      <small>Gráficos con matplotlib y seaborn. Contar historias con datos.</small>
+      <span class="badge pronto">Próximamente</span>
+    </div>
+    <div class="card bloqueada">
+      <div class="n">04</div>
+      <b>Estadística con Python</b>
+      <small>Probabilidad, distribuciones, pruebas de hipótesis, intervalos de confianza.</small>
+      <span class="badge pronto">Próximamente</span>
+    </div>
+    <div class="card bloqueada">
+      <div class="n">05</div>
+      <b>Machine Learning I</b>
+      <small>Regresión, clasificación, árboles, validación cruzada con scikit-learn.</small>
+      <span class="badge pronto">Próximamente</span>
+    </div>
+    <div class="card bloqueada">
+      <div class="n">06</div>
+      <b>Machine Learning II</b>
+      <small>Clustering, PCA, pipelines, feature engineering y tu proyecto final.</small>
+      <span class="badge pronto">Próximamente</span>
+    </div>
+  </div>
+
+  <p class="pie">Cada parte funciona sola: abre la que quieras y empieza. Tu progreso se guarda en este navegador.</p>
+</div>
+<script>
+(function(){
+  var c=document.getElementById('brillos');if(!c)return;
+  var pos=[[8,15],[25,70],[50,10],[72,55],[90,25],[38,85],[60,40],[15,50]];
+  for(var i=0;i<8;i++){
+    var b=document.createElement('span');b.className='brillo';
+    var t=[9,12,14,10,11,8,13,10][i];
+    b.style.left=pos[i][0]+'%';b.style.top=pos[i][1]+'%';
+    b.innerHTML='<svg width="'+t+'" height="'+t+'" viewBox="0 0 24 24"><path d="M12 0c.6 7 4.4 10.8 12 12-7.6 1.2-11.4 5-12 12-.6-7-4.4-10.8-12-12C7.6 10.8 11.4 7 12 0z" fill="currentColor"/></svg>';
+    c.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>

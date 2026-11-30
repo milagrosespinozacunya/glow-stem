@@ -1250,7 +1250,8 @@ html[data-view="inicio"] #viewH1{display:none}
 .pr-sub{font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr-langs{display:flex;gap:6px;margin-left:auto;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none}
 .pr-langs::-webkit-scrollbar{display:none}
-.pr-lang{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;font-family:var(--f-body);font-size:13px;font-weight:700;border:1px solid rgba(var(--ink-rgb),0.14);background:transparent;color:var(--ink-soft)}
+.pr-lang{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;font-family:var(--f-body);font-size:13px;font-weight:700;border:1px solid rgba(var(--ink-rgb),0.14);background:transparent;color:var(--ink-soft);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.pr-lang:hover:not(.is-on):not(.is-soon){border-color:rgba(var(--ink-rgb),0.3);background:rgba(var(--ink-rgb),0.04)}
 .pr-lang.is-on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .pr-lang.is-soon{cursor:pointer}
 .pr-lang.is-soon:hover{border-color:rgba(var(--ink-rgb),0.3)}
@@ -1624,15 +1625,15 @@ function glowSlug(t){return String(t).toLowerCase().normalize("NFD").replace(/[\
   <div class="pr-bar">
     <div class="pr-head"><h2 class="pr-t view-h" id="prT" tabindex="-1">Práctica</h2><span class="pr-sub">Sin instalar nada: escribes SQL de verdad y ves el resultado al instante, igual que en el trabajo.</span></div>
     <div class="pr-langs" aria-label="Lenguajes para practicar">
-      <span class="pr-lang is-on" aria-current="true">SQL</span>
-      <button type="button" class="pr-lang" onclick="location.href='practica/python-parte1.html'">Python</button>
+      <button type="button" class="pr-lang is-on" aria-current="true" data-lab="sql">SQL</button>
+      <button type="button" class="pr-lang" data-lab="python">Python</button>
       <button type="button" class="pr-lang is-soon" data-soon="Excel">Excel <small><span class="pr-long">Próximamente</span><span class="pr-short">Pronto</span></small></button>
     </div>
     <a class="pr-full" id="prFull" href="practica/sql.html" target="_blank" rel="noopener" title="Abrir la práctica en pantalla completa"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Pantalla completa</span></a>
   </div>
   <div class="pr-stage">
-    <iframe id="prFrame" title="Laboratorio de SQL: escribe y ejecuta consultas"></iframe>
-    <div class="pr-loading" id="prLoading" role="status"><span class="pr-spin" aria-hidden="true"></span>Preparando tu laboratorio de SQL…</div>
+    <iframe id="prFrame" title="Laboratorio interactivo: escribe código y ve el resultado al instante"></iframe>
+    <div class="pr-loading" id="prLoading" role="status"><span class="pr-spin" aria-hidden="true"></span>Preparando tu laboratorio…</div>
   </div>
 </section>
 
@@ -4567,7 +4568,7 @@ var VIEWS=["inicio","practica","rutas","cursos","guias","progreso","sobre"];
 var VIEW_TITLES={inicio:"",practica:"Práctica de SQL",rutas:"Rutas de aprendizaje",cursos:"Cursos gratuitos",guias:"Guías visuales",progreso:"Mi progreso",sobre:"Sobre el proyecto"};
 var VIEW_HEAD={practica:"prT"};
 var BASE_TITLE=document.title;
-var labState={loaded:false,ready:false,pending:null};
+var labState={loaded:false,ready:false,pending:null,lang:"sql"};
 function viewOfHash(hash){
   var h=String(hash||"").replace(/^#/,""),parts=h.split("/"),id=parts[0];
   if(!id)return {view:"inicio"};
@@ -4637,22 +4638,41 @@ window.addEventListener("popstate",function(e){
   var st=e.state||{},r=viewOfHash(location.hash)||{view:"inicio"};
   showView(r.view,{target:r.target,sub:r.sub,push:false,initial:true,y:typeof st.y==="number"?st.y:undefined});
 });
-// ---------- Laboratorio de SQL dentro de la pestaña Práctica ----------
+// ---------- Laboratorio interactivo dentro de la pestaña Práctica ----------
+var labPages={sql:"practica/sql.html",python:"practica/python.html"};
+var labSubs={sql:"Sin instalar nada: escribes SQL de verdad y ves el resultado al instante, igual que en el trabajo.",python:"Python real corriendo en tu navegador: elige una parte, escribe código y ve el resultado al instante."};
+var labLoading={sql:"Preparando tu laboratorio de SQL…",python:"Preparando tu laboratorio de Python…"};
 function labMsg(m){var f=document.getElementById("prFrame");if(f&&f.contentWindow){try{f.contentWindow.postMessage(m,"*");}catch(e){}}}
 function labThemeMsg(){return {tipo:"edutech:tema",paleta:getPalette(),modo:getMode()};}
 function labSyncTheme(){if(labState.loaded)labMsg(labThemeMsg());}
+function labSwitch(lang){
+  if(!labPages[lang])return;
+  var btns=document.querySelectorAll(".pr-lang[data-lab]");
+  btns.forEach(function(b){if(b.dataset.lab===lang){b.classList.add("is-on");b.setAttribute("aria-current","true");}else{b.classList.remove("is-on");b.removeAttribute("aria-current");}});
+  var sub=document.querySelector(".pr-sub");if(sub)sub.textContent=labSubs[lang]||"";
+  var ld=document.getElementById("prLoading");if(ld){ld.hidden=false;var txt=ld.lastChild;if(txt&&txt.nodeType===3)txt.textContent=labLoading[lang]||"Cargando…";}
+  var f=document.getElementById("prFrame");if(!f)return;
+  labState.lang=lang;labState.loaded=true;labState.ready=false;labState.pending=null;
+  f.src=labPages[lang]+"?embed=1&pal="+getPalette()+"&modo="+getMode();
+  var full=document.getElementById("prFull");if(full)full.href=labPages[lang];
+  f.onload=function(){if(ld)ld.hidden=true;labState.ready=true;labMsg(labThemeMsg());};
+}
 function labOpen(mod){
   var f=document.getElementById("prFrame");if(!f)return;
   if(!labState.loaded){
-    labState.loaded=true;
-    var full=document.getElementById("prFull");
-    f.src="practica/sql.html?embed=1&pal="+getPalette()+"&modo="+getMode()+(mod?"#"+encodeURIComponent(mod):"");
-    if(full)full.href="practica/sql.html"+(mod?"#"+encodeURIComponent(mod):"");
-    f.addEventListener("load",function(){var l=document.getElementById("prLoading");if(l)l.hidden=true;labState.ready=true;labMsg(labThemeMsg());if(labState.pending){labMsg({tipo:"edutech:modulo",id:labState.pending});labState.pending=null;}});
+    labSwitch(labState.lang||"sql");
+    if(mod){labState.pending=mod;}
   }else if(mod){
     if(labState.ready)labMsg({tipo:"edutech:modulo",id:mod});else labState.pending=mod;
   }
 }
+document.querySelectorAll(".pr-lang[data-lab]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var lang=b.dataset.lab;
+    if(labState.lang===lang&&labState.loaded)return;
+    labSwitch(lang);
+  });
+});
 window.addEventListener("message",function(e){
   var f=document.getElementById("prFrame");if(!f||e.source!==f.contentWindow)return;
   var m=e.data||{};
@@ -4662,10 +4682,10 @@ window.addEventListener("message",function(e){
     if(m.datos.hechos&&(!ant||m.datos.hechos>(ant.hechos||0)))logActivity();
     if(typeof ranaRefrescar==="function")ranaRefrescar();
     if(typeof updateCertSelect==="function"){updateCertSelect();drawCert();}
-    renderLabProgress();var full=document.getElementById("prFull");if(full&&m.datos.actual)full.href="practica/sql.html#"+encodeURIComponent(m.datos.actual);}
+    renderLabProgress();var full=document.getElementById("prFull");if(full&&m.datos.actual&&labState.lang==="sql")full.href="practica/sql.html#"+encodeURIComponent(m.datos.actual);}
 });
 document.querySelectorAll(".pr-lang.is-soon").forEach(function(b){
-  b.addEventListener("click",function(){showToast("La práctica de "+b.dataset.soon+" llega muy pronto. Mientras tanto, ¡dale con SQL!");});
+  b.addEventListener("click",function(){showToast("La práctica de "+b.dataset.soon+" llega muy pronto. Mientras tanto, ¡dale con SQL o Python!");});
 });
 // ---------- Mi progreso: avance en la práctica de SQL ----------
 function renderLabProgress(){

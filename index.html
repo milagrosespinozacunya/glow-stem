@@ -785,7 +785,7 @@ footer{background:var(--footer-bg);padding:clamp(40px,6vw,64px) clamp(20px,4vw,5
 .mp-ico{width:46px;height:46px;border-radius:13px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 .mp-ico svg{width:23px;height:23px;stroke-width:2;fill:none}
 .mp-num{font-family:var(--f-display);font-size:40px;font-weight:600;line-height:1;color:var(--heading)}
-.mp-lab{font-size:12px;color:var(--ink-soft);margin-top:6px;font-weight:500}
+.mp-stat-lab{font-size:12px;color:var(--ink-soft);margin-top:6px;font-weight:500}
 .mp-impact{background:linear-gradient(135deg,var(--inv-bg),var(--inv-bg-2));border-radius:22px;padding:24px 28px;margin-bottom:22px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden}
 .mp-impact::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(var(--rosa-rgb),0.2) 0%,transparent 70%)}
 .mp-impact-ico{width:50px;height:50px;border-radius:14px;background:rgba(var(--on-inv-rgb),0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -811,7 +811,7 @@ footer{background:var(--footer-bg);padding:clamp(40px,6vw,64px) clamp(20px,4vw,5
 .bd-input{width:100%;padding:12px 14px;border:2px solid var(--teal-ghost);border-radius:12px;background:var(--crema);font-family:var(--f-body);font-size:14px;color:var(--ink);outline:none;transition:all 0.2s}
 .bd-input:focus{border-color:var(--teal-bright);background:var(--blanco)}
 .bd-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bd-preview{position:relative;border-radius:16px;overflow:hidden;margin:6px 0 14px;background:var(--teal-ghost);aspect-ratio:1/1}
+.bd-preview{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 14px;background:#FFFFFF;border:1px solid rgba(var(--ink-rgb),0.12);aspect-ratio:2000/1414}
 .bd-preview canvas{width:100%;height:100%;display:block}
 .bd-locked{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px;background:var(--crema)}
 .bd-locked svg{width:44px;height:44px;stroke:var(--ink-faint);stroke-width:1.6;fill:none}
@@ -1425,6 +1425,34 @@ button.arm-c:hover{border-color:var(--teal);transform:translateY(-2px)}
 .ct-locked svg{width:28px;height:28px;fill:none;stroke:var(--tinta-suave);stroke-width:1.7}
 .ct-locked-t{font-family:var(--f-display);font-size:1.12rem;color:var(--tinta)}
 .ct-locked-s{font-size:.88rem;color:var(--tinta-suave);max-width:46ch;line-height:1.5}
+
+/* ---------- pulido global ---------- */
+.ccard-entity-name{white-space:normal;overflow:hidden;text-overflow:clip;max-width:none;line-height:1.25;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.ft-mark-rana{background:var(--blanco)}
+.ft-mark.ft-mark-rana svg{width:31px;height:31px;stroke:none;stroke-width:0;fill:initial}
+.enc{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--crema);border:1px solid rgba(var(--ink-rgb),0.1)}
+.enc-t{font-size:15px;font-weight:700;color:var(--ink)}
+.enc-s{font-size:13px;color:var(--ink-soft);margin-top:3px;line-height:1.5}
+.enc-g{margin-top:13px;border:0;padding:0;min-width:0}
+.enc-g legend{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);padding:0;margin-bottom:7px}
+.enc-ops{display:flex;flex-wrap:wrap;gap:7px}
+.enc-op{border:1px solid rgba(var(--ink-rgb),0.2);background:var(--blanco);color:var(--ink);border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.enc-op:hover{border-color:var(--primary)}
+.enc-op[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.enc-op:focus-visible{outline:3px solid var(--teal-bright);outline-offset:2px}
+.enc-pie{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:13px;color:var(--ink-soft)}
+.enc-no{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--ink-soft);text-decoration:underline;cursor:pointer}
+@media(max-width:560px){
+  .ccard-top{flex-wrap:wrap;row-gap:10px}
+  .ccard-top .ccard-entity{flex:1 1 100%}
+  .mp-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .mp-stat{display:grid;grid-template-columns:auto 1fr;column-gap:11px;align-items:center;text-align:left;padding:13px 12px;border-radius:16px}
+  .mp-stat .mp-ico{width:38px;height:38px;margin:0;grid-row:1/3;border-radius:11px}
+  .mp-stat .mp-ico svg{width:19px;height:19px}
+  .mp-stat .mp-num{font-size:27px}
+  .mp-stat-lab{margin-top:1px;font-size:11.5px;line-height:1.3}
+}
 </style>
 <!-- Medición de uso: sin cookies, sin datos personales, sin identificar a nadie.
      Pega entre las comillas tu código de GoatCounter (el que te dan al registrarte). -->
@@ -1434,8 +1462,29 @@ window.GLOW_MEDICION="glowstem";
   var e=document.createElement("script");e.async=true;e.src="//gc.zgo.at/count.js";
   e.setAttribute("data-goatcounter","https://"+c+".goatcounter.com/count");
   document.head.appendChild(e);})();
-function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
-  window.goatcounter.count({path:n,title:n,event:true});}catch(e){}}
+// Los eventos que ocurren antes de que cargue el contador esperan en una cola.
+var GLOW_COLA=[];
+function glowEvento(n){try{
+  if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:n,title:n,event:true});return;}
+  if(GLOW_COLA.length<40)GLOW_COLA.push(n);
+}catch(e){}}
+(function vaciar(i){
+  if(window.goatcounter&&window.goatcounter.count){GLOW_COLA.splice(0).forEach(glowEvento);return;}
+  if(i<40)setTimeout(function(){vaciar(i+1);},500);
+})(0);
+function glowSlug(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+// Visita nueva o de regreso. La fecha de la primera visita se guarda solo en este
+// navegador: sirve para contar regresos sin identificar a nadie.
+(function(){try{
+  var k="edutech-visitas",hoy=new Date().toISOString().slice(0,10),v=JSON.parse(localStorage.getItem(k)||"null");
+  if(!v||!v.primera){v={primera:hoy,ultima:hoy,dias:1};glowEvento("visita-nueva");}
+  else if(v.ultima!==hoy){
+    v.dias=(v.dias||1)+1;v.ultima=hoy;glowEvento("visita-regreso");
+    if(v.dias===3)glowEvento("visita-tercer-dia");
+    if(!v.sem&&(Date.parse(hoy)-Date.parse(v.primera))>=7*864e5){v.sem=1;glowEvento("regreso-tras-una-semana");}
+  }
+  localStorage.setItem(k,JSON.stringify(v));
+}catch(e){}})();
 </script>
 </head>
 <body>
@@ -1501,7 +1550,7 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
       <a class="mm-link" href="#cursos" data-view-link="cursos"><span class="mm-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><span class="mm-txt">Cursos gratis<span class="mm-sub">242 cursos de MIT, Harvard, Google y más</span></span></a>
       <a class="mm-link" href="#guias" data-view-link="guias"><span class="mm-ico"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span><span class="mm-txt">Guías visuales<span class="mm-sub">Hechas por Milagros, parte por parte</span></span></a>
   <div class="mm-group-t">Tu espacio</div>
-      <a class="mm-link" href="#progreso" data-view-link="progreso"><span class="mm-ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="mm-txt">Mi progreso<span class="mm-sub">Racha, avance e insignias</span></span><span class="mm-count" id="mmProgCount"></span></a>
+      <a class="mm-link" href="#progreso" data-view-link="progreso"><span class="mm-ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="mm-txt">Mi progreso<span class="mm-sub">Racha, avance y constancias</span></span><span class="mm-count" id="mmProgCount"></span></a>
       <a class="mm-link" href="#favoritos" data-mm-fav="1"><span class="mm-ico"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></span><span class="mm-txt">Mis favoritos<span class="mm-sub">Cursos que guardaste</span></span><span class="mm-count" id="mmFavCount"></span></a>
   <div class="mm-group-t">El proyecto</div>
       <a class="mm-link" href="#sobre" data-view-link="sobre"><span class="mm-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="mm-txt">Sobre el proyecto<span class="mm-sub">Cómo se construyó</span></span></a>
@@ -1519,7 +1568,7 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
     <h1 class="hero-h1">Pierde el miedo<br><span class="accent">y empieza a tu ritmo</span></h1>
     <p class="hero-lead">Aprende datos y tecnología gratis y a tu ritmo.</p>
     <p class="hero-dream">Para ti, que sueñas con ser parte de este mundo aunque a veces la duda te frene: aquí encontrarás tu propio camino, elegido por ti, para que no te rindas y cumplas tus sueños.</p>
-    <a href="#practica/m1" class="fq" aria-label="¿Nunca escribiste código? Haz tu primera consulta en 1 minuto">
+    <a href="#practica/m1" class="fq">
       <span class="fq-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span>
       <span class="fq-txt"><span class="fq-t">¿Nunca escribiste código? Haz tu primera consulta en 1 minuto</span><span class="fq-s">Sin instalar nada y sin crear cuenta: escribes SQL de verdad y ves la tabla de resultados al instante, igual que en el trabajo. Desde tu compu o tu celular.</span><code class="fq-code" aria-hidden="true">SELECT nombre FROM clientes;<i class="fq-caret"></i></code></span>
       <span class="fq-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
@@ -1722,10 +1771,10 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
       <p class="sec-lead">Practica, marca lo que vas terminando y mira crecer tu avance. Todo se guarda en tu navegador: sin cuentas y sin registros.</p>
     </div>
     <div class="mp-grid fi">
-      <div class="mp-stat"><div class="mp-ico" style="background:rgba(14,124,90,0.12);"><svg viewBox="0 0 24 24" stroke="#0E7C5A" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><div class="mp-num" id="mpDone">0</div><div class="mp-lab">Recursos completados</div></div>
-      <div class="mp-stat"><div class="mp-ico" style="background:rgba(201,96,90,0.14);"><svg viewBox="0 0 24 24" stroke="#C9605A" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 002.5 2.5z"/></svg></div><div class="mp-num" id="mpStreak">0</div><div class="mp-lab">Días de racha</div></div>
-      <div class="mp-stat"><div class="mp-ico" style="background:rgba(26,107,107,0.12);"><svg viewBox="0 0 24 24" stroke="#1A6B6B" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M6 21a3 3 0 100-6 3 3 0 000 6zM18 9a3 3 0 100-6 3 3 0 000 6zM18 9v6a3 3 0 01-3 3H9"/></svg></div><div class="mp-num" id="mpRutas">0</div><div class="mp-lab">Rutas iniciadas (de 9)</div></div>
-      <div class="mp-stat"><div class="mp-ico" style="background:rgba(124,58,237,0.12);"><svg viewBox="0 0 24 24" stroke="#7C3AED" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89L17 22l-5-3-5 3 1.52-9.11"/></svg></div><div class="mp-num" id="mpBadges">0</div><div class="mp-lab">Insignias desbloqueadas</div></div>
+      <div class="mp-stat"><div class="mp-ico" style="background:rgba(14,124,90,0.12);"><svg viewBox="0 0 24 24" stroke="#0E7C5A" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><div class="mp-num" id="mpDone">0</div><div class="mp-stat-lab">Recursos completados</div></div>
+      <div class="mp-stat"><div class="mp-ico" style="background:rgba(201,96,90,0.14);"><svg viewBox="0 0 24 24" stroke="#C9605A" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 002.5 2.5z"/></svg></div><div class="mp-num" id="mpStreak">0</div><div class="mp-stat-lab">Días de racha</div></div>
+      <div class="mp-stat"><div class="mp-ico" style="background:rgba(26,107,107,0.12);"><svg viewBox="0 0 24 24" stroke="#1A6B6B" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M6 21a3 3 0 100-6 3 3 0 000 6zM18 9a3 3 0 100-6 3 3 0 000 6zM18 9v6a3 3 0 01-3 3H9"/></svg></div><div class="mp-num" id="mpRutas">0</div><div class="mp-stat-lab">Rutas iniciadas (de 9)</div></div>
+      <div class="mp-stat"><div class="mp-ico" style="background:rgba(124,58,237,0.12);"><svg viewBox="0 0 24 24" stroke="#7C3AED" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89L17 22l-5-3-5 3 1.52-9.11"/></svg></div><div class="mp-num" id="mpBadges">0</div><div class="mp-stat-lab">Constancias desbloqueadas</div></div>
     </div>
     <div class="mp-impact fi">
       <div class="mp-impact-ico"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
@@ -1762,18 +1811,18 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
         <button class="mp-reset" id="mpReset">Reiniciar mi progreso</button>
       </div>
       <div class="mp-panel">
-        <div class="mp-panel-t">Tu insignia para compartir</div>
-        <div class="mp-panel-s">Celebra cada paso de tu camino profesional y compártelo en LinkedIn.</div>
+        <div class="mp-panel-t">Tu constancia de ruta</div>
+        <div class="mp-panel-s">Se desbloquea cada vez que completas un nivel de una ruta. Descárgala y compártela en LinkedIn.</div>
         <div class="bd-row">
           <div class="bd-field"><label for="bdName">Tu nombre</label><input class="bd-input" id="bdName" type="text" maxlength="40" placeholder="Ej. María López" autocomplete="name"></div>
           <div class="bd-field"><label for="bdTema">Ruta</label><select class="bd-input" id="bdTema"></select></div>
         </div>
         <div class="bd-preview" id="bdPreview">
-          <canvas id="bdCanvas" width="1080" height="1080" aria-label="Vista previa de tu insignia"></canvas>
+          <canvas id="bdCanvas" width="2000" height="1414" aria-label="Vista previa de tu constancia de ruta"></canvas>
           <div class="bd-locked" id="bdLocked">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-            <div class="bd-locked-t">Tu primera insignia te espera</div>
-            <div class="bd-locked-s">Marca como completado tu primer recurso en cualquier ruta de aprendizaje para desbloquearla.</div>
+            <div class="bd-locked-t">Tu primera constancia de ruta te espera</div>
+            <div class="bd-locked-s">Completa el nivel básico de cualquier ruta, con todos sus pasos y su checkpoint, para desbloquearla.</div>
           </div>
         </div>
         <div class="bd-actions">
@@ -1781,8 +1830,8 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
           <button class="bd-btn bd-btn-b" id="bdCopy"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copiar texto</button>
           <a class="bd-btn bd-btn-c" id="bdLinkedIn" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6zM2 9h4v12H2zM4 2a2 2 0 110 4 2 2 0 010-4z"/></svg>Abrir LinkedIn</a>
         </div>
-        <div class="bd-note"><strong>Cómo publicarla:</strong> 1) descarga la imagen, 2) copia el texto sugerido, 3) abre LinkedIn, pega el texto y adjunta la imagen. <br><strong>Importante:</strong> es una insignia simbólica de progreso personal para celebrar tu esfuerzo; no es un certificado oficial ni acredita estudios.</div>
-        <div class="bd-rule">Desbloqueas la insignia de un nivel al completar al menos el 60% de sus recursos, porque cada nivel incluye varias alternativas para aprender lo mismo.</div>
+        <div class="bd-note"><strong>Cómo publicarla:</strong> 1) descarga la imagen, 2) copia el texto sugerido, 3) abre LinkedIn, pega el texto y adjunta la imagen. <br><strong>Importante:</strong> es una constancia de progreso personal: registra los pasos que marcaste como completados. No es un título académico ni una certificación oficial.</div>
+        <div class="bd-rule">Cada nivel se desbloquea al completar todos sus pasos y su checkpoint.</div>
       </div>
     </div>
     <div class="mp-favs" id="favoritos">
@@ -1823,7 +1872,7 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
     </div>
     <div class="proy-panel fi">
       <div class="metodo-grid fi">
-      <div class="mstep"><div class="mstep-num">01</div><div class="mstep-icon"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M2 13v2M22 13v2"/></svg></div><div class="mstep-t">Extracción RPA</div><div class="mstep-d">Scraping automatizado de 222 cursos desde Class Central con un flujo robótico en Power Automate Desktop.</div><span class="mstep-tool">Power Automate</span></div>
+      <div class="mstep"><div class="mstep-num">01</div><div class="mstep-icon"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M2 13v2M22 13v2"/></svg></div><div class="mstep-t">Extracción RPA</div><div class="mstep-d">Scraping automatizado de más de 200 cursos desde Class Central con un flujo robótico en Power Automate Desktop.</div><span class="mstep-tool">Power Automate</span></div>
       <div class="mstep"><div class="mstep-num">02</div><div class="mstep-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 8 4 8 6v2h5M12 2c4 0 4 2 4 4M8 8H5c-2 0-3 1-3 4s1 4 3 4h3M16 8h3c2 0 3 1 3 4s-1 4-3 4h-3M12 22c4 0 4-2 4-4v-2h-5M12 22c-4 0-4-2-4-4"/><circle cx="10" cy="5" r="0.5"/><circle cx="14" cy="19" r="0.5"/></svg></div><div class="mstep-t">ETL en Python</div><div class="mstep-d">Limpieza, traducción con NLP, normalización de horas y clasificación inteligente por categorías con Pandas.</div><span class="mstep-tool">Python · NLP</span></div>
       <div class="mstep"><div class="mstep-num">03</div><div class="mstep-icon"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M16 3l5 5M21 3v5h-5M11 13l-2 2 2 2M15 13l2 2-2 2"/></svg></div><div class="mstep-t">Distribución</div><div class="mstep-d">Google Sheets con Apps Script que envía un correo de acceso automático en el momento de la inscripción.</div><span class="mstep-tool">Apps Script</span></div>
       <div class="mstep"><div class="mstep-num">04</div><div class="mstep-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg></div><div class="mstep-t">Analítica BI</div><div class="mstep-d">Dashboard en Power BI que analiza la demanda educativa, perfiles, países y dedicación semanal al estudio.</div><span class="mstep-tool">Power BI · DAX</span></div>
@@ -1930,8 +1979,8 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
         <div class="faq-a">Las habilidades que aprenderás (SQL, Python, Power BI, Excel) están entre las <strong>más demandadas</strong> en empleos de datos y tecnología. Combina los cursos con <strong>proyectos prácticos</strong> que puedas mostrar en GitHub o un portafolio. Los certificados suman a tu CV y LinkedIn, pero lo que más pesa es lo que sabes hacer.</div>
       </details>
       <details class="faq-item">
-        <summary class="faq-q">¿Dónde se guarda mi progreso y mis insignias?<span class="faq-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-        <div class="faq-a">Tu progreso, tu racha, tus favoritos y tu avance en la práctica se guardan <strong>solo en tu navegador</strong>: no necesitas cuenta y nadie más puede verlos. Si borras los datos del navegador o cambias de dispositivo, empezarás de cero. Las insignias son <strong>simbólicas</strong>: sirven para celebrar tu avance, no son certificados oficiales.</div>
+        <summary class="faq-q">¿Dónde se guarda mi progreso y mis constancias?<span class="faq-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="faq-a">Tu progreso, tu racha, tus favoritos y tu avance en la práctica se guardan <strong>solo en tu navegador</strong>: no necesitas cuenta y nadie más puede verlos. Si borras los datos del navegador o cambias de dispositivo, empezarás de cero. Las constancias son de <strong>progreso personal</strong>: sirven para mostrar tu avance, no son títulos ni certificaciones oficiales.</div>
       </details>
     </div>
   </div>
@@ -1957,7 +2006,7 @@ function glowEvento(n){try{if(window.goatcounter&&window.goatcounter.count)
     <div class="ft-top">
       <div class="ft-brand-col">
         <div class="ft-brand-mark">
-          <div class="ft-mark"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"/></svg></div>
+          <div class="ft-mark ft-mark-rana"><svg class="rana-mark" viewBox="-8 -4 88 82" aria-hidden="true"><g transform="translate(36,72) scale(1.06) translate(-36,-72)"><path d="M19 62q0 7 5 7h3q2 0 2-3t-3-3h-7z" fill="#79B657" stroke="#2E3F28" stroke-width="2.3" stroke-linejoin="round"/><path d="M53 62q0 7-5 7h-3q-2 0-2-3t3-3h7z" fill="#79B657" stroke="#2E3F28" stroke-width="2.3" stroke-linejoin="round"/><rect x="13" y="30" width="46" height="34" rx="17" fill="#8FC96C" stroke="#2E3F28" stroke-width="2.8"/><ellipse cx="36" cy="51.08" rx="15.180000000000001" ry="9.520000000000001" fill="#C3E6A3" opacity=".85"/><ellipse cx="21" cy="52" rx="3" ry="2.34" fill="#6AA64A" opacity=".55"/><ellipse cx="51" cy="54" rx="2.6" ry="2.028" fill="#6AA64A" opacity=".55"/><ellipse cx="30" cy="58" rx="2.2" ry="1.7160000000000002" fill="#6AA64A" opacity=".55"/><ellipse cx="44" cy="49" rx="2" ry="1.56" fill="#6AA64A" opacity=".55"/><circle cx="24" cy="28" r="11" fill="#8FC96C" stroke="#2E3F28" stroke-width="2.6"/><circle cx="24" cy="28.6" r="5.4" fill="#22301F"/><circle cx="26.268" cy="25.732" r="2.16" fill="#FFFFFF"/><circle cx="21.516" cy="30.7" r="1.08" fill="#FFFFFF" opacity=".9"/><circle cx="48" cy="28" r="11" fill="#8FC96C" stroke="#2E3F28" stroke-width="2.6"/><circle cx="48" cy="28.6" r="5.4" fill="#22301F"/><circle cx="50.268" cy="25.732" r="2.16" fill="#FFFFFF"/><circle cx="45.516" cy="30.7" r="1.08" fill="#FFFFFF" opacity=".9"/><ellipse cx="15" cy="44.28" rx="4.6" ry="3.2" fill="#F6A8C0" opacity=".95"/><ellipse cx="57" cy="44.28" rx="4.6" ry="3.2" fill="#F6A8C0" opacity=".95"/><path d="M31 42.24q5 4.5 10 0" fill="none" stroke="#2E3F28" stroke-width="2.5" stroke-linecap="round"/></g></svg></div>
           <div><div class="ft-brand-name">Glow STEM</div><div class="ft-brand-sub">Aprende datos y tecnología a tu ritmo</div></div>
         </div>
         <p class="ft-desc">Un espacio para aprender datos y tecnología gratis, a tu ritmo y sin miedo, pensado para Latinoamérica. Hecho con cariño por Milagros Espinoza Cunya.</p>
@@ -2164,7 +2213,7 @@ var BLOQUES=[
  {id:"b3",piezas:["lentes","lentesSol"],texto:"Completa tres módulos de la Práctica de SQL",corto:"3 módulos",campo:"modulos",meta:3},
  {id:"b4",piezas:["planta","cactus"],texto:"Termina un nivel completo en cualquier ruta",corto:"1 nivel de ruta",campo:"niveles",meta:1},
  {id:"b5",piezas:["flor","hoja"],texto:"Lee una guía visual de principio a fin",corto:"1 guía leída",campo:"guias",meta:1},
- {id:"b6",piezas:["terno","vestido"],texto:"Desbloquea tu primera insignia en una ruta",corto:"1 insignia",campo:"insignias",meta:1},
+ {id:"b6",piezas:["terno","vestido"],texto:"Marca como hecho tu primer paso en una ruta",corto:"1 paso de ruta",campo:"insignias",meta:1},
  {id:"b7",piezas:["mono","gorro"],texto:"Llega a 7 días de racha",corto:"racha de 7",campo:"racha",meta:7},
  {id:"b8",piezas:["sombrero","hongo"],texto:"Llega a 14 días de racha",corto:"racha de 14",campo:"racha",meta:14},
  {id:"b9",piezas:["corona","coronaFlores"],texto:"Llega a 30 días de racha",corto:"racha de 30",campo:"racha",meta:30}];
@@ -2484,6 +2533,7 @@ const clearBtn=document.getElementById("searchClear");
 const debouncedFilter=debounce(()=>{currentPage=1;applyFilters();},160);
 
 inp.addEventListener("input",function(){
+  if(!window.__buscoMedido&&inp.value.trim().length>=3){window.__buscoMedido=true;glowEvento("buscador-usado");}
   clearBtn.classList.toggle("show",this.value.length>0);
   debouncedFilter();
 });
@@ -2615,7 +2665,7 @@ var RUTAS_V2={
                    {nombre:"SQL UPDATE",fuente:"W3Schools",url:"https://www.w3schools.com/sql/sql_update.asp",idioma:"Web",tipo:"Lectura"}]}
    ],
    checkpoint:{k:"pf",proyecto:true,titulo:"Tu primer análisis de datos con SQL",desc:"Demuestra lo que aprendiste con un proyecto real que puedes mostrar en tu portafolio.",min:300,
-     tareas:["Elige un dataset público que te interese (ventas, deportes, educación, salud).","Escribe 5 preguntas de negocio, por ejemplo «¿qué producto vende más cada mes?».","Respóndelas con SQL usando JOINs, GROUP BY, CTE y funciones de ventana.","Publica tus consultas y conclusiones en GitHub con un README.","Compártelo en LinkedIn junto con tu insignia de la ruta."],
+     tareas:["Elige un dataset público que te interese (ventas, deportes, educación, salud).","Escribe 5 preguntas de negocio, por ejemplo «¿qué producto vende más cada mes?».","Respóndelas con SQL usando JOINs, GROUP BY, CTE y funciones de ventana.","Publica tus consultas y conclusiones en GitHub con un README.","Compártelo en LinkedIn junto con tu constancia de la ruta."],
      principal:{nombre:"Busca un dataset en Kaggle",fuente:"Kaggle",url:"https://www.kaggle.com/datasets",idioma:"Web",tipo:"Práctica"},
      extra:{nombre:"Practica con datos reales en BigQuery",url:"https://www.kaggle.com/learn/advanced-sql"},
      extra2:{nombre:"Opcional: certificación SQL (Intermediate) de HackerRank",url:"https://www.hackerrank.com/skills-verification"},
@@ -2681,7 +2731,7 @@ RUTAS_V2["Excel"]={
     alternativas:[{nombre:"Automatiza Excel con Python",fuente:"DataCamp",url:"https://www.datacamp.com/tutorial/python-excel-tutorial",idioma:"Web",tipo:"Lectura"}]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu primer dashboard en Excel",desc:"Crea un tablero real que puedas mostrar en tu portafolio.",min:300,
-   tareas:["Elige un conjunto de datos que te interese (ventas, educación, salud o deportes).","Conviértelo en tabla y límpialo: sin filas vacías ni datos repetidos.","Responde 5 preguntas con tablas dinámicas y fórmulas.","Construye un dashboard con gráficos y segmentaciones.","Comparte una captura en LinkedIn junto con tu insignia de la ruta."],
+   tareas:["Elige un conjunto de datos que te interese (ventas, educación, salud o deportes).","Conviértelo en tabla y límpialo: sin filas vacías ni datos repetidos.","Responde 5 preguntas con tablas dinámicas y fórmulas.","Construye un dashboard con gráficos y segmentaciones.","Comparte una captura en LinkedIn junto con tu constancia de la ruta."],
    principal:{nombre:"Busca un dataset en Kaggle",fuente:"Kaggle",url:"https://www.kaggle.com/datasets",idioma:"Web",tipo:"Práctica"},
    extra:{nombre:"O usa el libro de ejemplo financiero de Microsoft",url:"https://learn.microsoft.com/es-es/power-bi/create-reports/sample-financial-download"},
    goto:"Power BI",gotoLabel:"Siguiente paso: ruta de Power BI"}}
@@ -2746,7 +2796,7 @@ RUTAS_V2["Python"]={
     principal:{nombre:"Pro Git (libro gratuito)",fuente:"Git (en español)",url:"https://git-scm.com/book/es/v2",idioma:"Español",tipo:"Lectura"},alternativas:[]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu primer análisis de datos con Python",desc:"Un análisis completo, de los datos crudos a las conclusiones, listo para tu portafolio.",min:300,
-   tareas:["Elige un conjunto de datos que te interese en Kaggle.","Ábrelo en Google Colab con pandas y límpialo.","Responde 5 preguntas con agrupaciones y gráficos.","Escribe tus conclusiones en el mismo cuaderno.","Publícalo en GitHub y compártelo en LinkedIn con tu insignia."],
+   tareas:["Elige un conjunto de datos que te interese en Kaggle.","Ábrelo en Google Colab con pandas y límpialo.","Responde 5 preguntas con agrupaciones y gráficos.","Escribe tus conclusiones en el mismo cuaderno.","Publícalo en GitHub y compártelo en LinkedIn con tu constancia."],
    principal:{nombre:"Busca un dataset en Kaggle",fuente:"Kaggle",url:"https://www.kaggle.com/datasets",idioma:"Web",tipo:"Práctica"},
    extra:{nombre:"Opcional: certificación gratuita Data Analysis with Python",url:"https://www.freecodecamp.org/learn/data-analysis-with-python/"},
    goto:"Git & GitHub"}}
@@ -2800,7 +2850,7 @@ RUTAS_V2["Power BI"]={
     principal:{nombre:"Hoja de referencia de DAX",fuente:"DataCamp",url:"https://www.datacamp.com/cheat-sheet/dax-cheat-sheet",idioma:"Web",tipo:"Referencia"},alternativas:[]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu dashboard de Power BI para el portafolio",desc:"Un dashboard con datos reales que demuestre todo lo que aprendiste.",min:360,
-   tareas:["Elige datos reales: Kaggle o datos abiertos de tu país.","Límpialos en Power Query y crea el modelo con sus relaciones.","Crea al menos 5 medidas DAX, incluida una con CALCULATE.","Diseña 2 páginas con segmentaciones y formato condicional.","Comparte capturas o un video en GitHub y LinkedIn con tu insignia."],
+   tareas:["Elige datos reales: Kaggle o datos abiertos de tu país.","Límpialos en Power Query y crea el modelo con sus relaciones.","Crea al menos 5 medidas DAX, incluida una con CALCULATE.","Diseña 2 páginas con segmentaciones y formato condicional.","Comparte capturas o un video en GitHub y LinkedIn con tu constancia."],
    principal:{nombre:"Busca un dataset en Kaggle",fuente:"Kaggle",url:"https://www.kaggle.com/datasets",idioma:"Web",tipo:"Práctica"},
    extra:{nombre:"Datos de ejemplo oficiales de Microsoft",url:"https://learn.microsoft.com/es-es/power-bi/create-reports/sample-datasets"},
    goto:"Git & GitHub"}}
@@ -2894,7 +2944,7 @@ RUTAS_V2["Estadística"]={
                   {nombre:"Linear Regression, Clearly Explained",fuente:"StatQuest",url:"https://www.youtube.com/watch?v=7ArmBVF2dCs",idioma:"Inglés",tipo:"Video"}]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu primer informe estadístico",desc:"Analiza datos reales de tu país y responde una pregunta con evidencia, como lo haría una analista.",min:300,
-   tareas:["Elige un dataset con al menos 100 filas, por ejemplo de la Plataforma Nacional de Datos Abiertos del Perú o de Kaggle.","Describe cada variable con tablas, gráficos, media, mediana y desviación estándar.","Calcula un intervalo de confianza del 95 % para un promedio que te interese.","Plantea una hipótesis (por ejemplo, «el grupo A gasta más que el B») y pruébala.","Escribe tus conclusiones en lenguaje sencillo y publícalas en GitHub y LinkedIn con tu insignia."],
+   tareas:["Elige un dataset con al menos 100 filas, por ejemplo de la Plataforma Nacional de Datos Abiertos del Perú o de Kaggle.","Describe cada variable con tablas, gráficos, media, mediana y desviación estándar.","Calcula un intervalo de confianza del 95 % para un promedio que te interese.","Plantea una hipótesis (por ejemplo, «el grupo A gasta más que el B») y pruébala.","Escribe tus conclusiones en lenguaje sencillo y publícalas en GitHub y LinkedIn con tu constancia."],
    principal:{nombre:"Datos abiertos del Perú",fuente:"Gobierno del Perú",url:"https://www.datosabiertos.gob.pe/",idioma:"Español",tipo:"Práctica"},
    extra:{nombre:"Más datasets en Kaggle",url:"https://www.kaggle.com/datasets"},
    goto:"Machine Learning",gotoLabel:"Siguiente ruta: Machine Learning"}}
@@ -2973,7 +3023,7 @@ RUTAS_V2["Machine Learning"]={
                   {nombre:"StatQuest: K-means clustering",fuente:"StatQuest",url:"https://www.youtube.com/watch?v=4b5d3muPQmA",idioma:"Inglés",tipo:"Video"}]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu proyecto de Machine Learning de punta a punta",desc:"Un modelo completo, desde los datos crudos hasta las conclusiones, listo para mostrar en entrevistas.",min:420,
-   tareas:["Elige un problema real y su dataset, por ejemplo deserción de estudiantes, precios de viviendas o abandono de clientes.","Explora y prepara los datos: faltantes, variables categóricas y gráficos.","Entrena al menos dos modelos (random forest y XGBoost) dentro de un pipeline con validación cruzada.","Compáralos con las métricas adecuadas y explica qué variables influyen más.","Publica el notebook en GitHub con un README y compártelo en LinkedIn con tu insignia."],
+   tareas:["Elige un problema real y su dataset, por ejemplo deserción de estudiantes, precios de viviendas o abandono de clientes.","Explora y prepara los datos: faltantes, variables categóricas y gráficos.","Entrena al menos dos modelos (random forest y XGBoost) dentro de un pipeline con validación cruzada.","Compáralos con las métricas adecuadas y explica qué variables influyen más.","Publica el notebook en GitHub con un README y compártelo en LinkedIn con tu constancia."],
    principal:{nombre:"Busca un dataset en Kaggle",fuente:"Kaggle",url:"https://www.kaggle.com/datasets",idioma:"Web",tipo:"Práctica"},
    extra:{nombre:"Datos abiertos del Perú",url:"https://www.datosabiertos.gob.pe/"},
    goto:"Git & GitHub"}}
@@ -3048,7 +3098,7 @@ RUTAS_V2["Git & GitHub"]={
     alternativas:[{nombre:"GitHub Pages paso a paso",fuente:"W3Schools",url:"https://www.w3schools.com/git/git_remote_pages.asp",idioma:"Web",tipo:"Lectura"}]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu portafolio de datos en GitHub",desc:"Un perfil que habla por ti: lo primero que revisa una reclutadora cuando busca talento en datos.",min:300,
-   tareas:["Crea tu README de perfil: quién eres, qué herramientas usas y cómo contactarte.","Sube 2 o 3 proyectos de tus rutas (SQL, Excel, Python…), cada uno con un README: pregunta, datos, método y conclusiones.","Fija tus mejores repositorios en tu perfil para que se vean primero.","Publica una página de portafolio con GitHub Pages.","Comparte el enlace en LinkedIn junto con tu insignia."],
+   tareas:["Crea tu README de perfil: quién eres, qué herramientas usas y cómo contactarte.","Sube 2 o 3 proyectos de tus rutas (SQL, Excel, Python…), cada uno con un README: pregunta, datos, método y conclusiones.","Fija tus mejores repositorios en tu perfil para que se vean primero.","Publica una página de portafolio con GitHub Pages.","Comparte el enlace en LinkedIn junto con tu constancia."],
    principal:{nombre:"Personaliza tu perfil de GitHub",fuente:"GitHub Docs",url:"https://docs.github.com/es/get-started/start-your-journey/setting-up-your-profile",idioma:"Español",tipo:"Práctica"},
    extra:{nombre:"Inicio rápido para GitHub Pages",url:"https://docs.github.com/es/pages/quickstart"},
    goto:"SQL",gotoLabel:"¿Aún no tienes proyectos? Empieza con SQL"}}
@@ -3116,7 +3166,7 @@ RUTAS_V2["R"]={
     alternativas:[{nombre:"Quarto, el sucesor de R Markdown",fuente:"Quarto",url:"https://quarto.org/docs/get-started/hello/rstudio.html",idioma:"Web",tipo:"Lectura"}]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu informe reproducible en R",desc:"Un análisis completo que cualquiera puede volver a ejecutar, desde los datos crudos hasta las conclusiones.",min:360,
-   tareas:["Elige un dataset real, por ejemplo de datos abiertos de tu país o de TidyTuesday.","Impórtalo y límpialo con dplyr y tidyr.","Crea al menos 4 gráficos con ggplot2 que respondan preguntas concretas.","Aplica una prueba t o una regresión lineal e interpreta el resultado en palabras sencillas.","Entrégalo como informe de R Markdown en GitHub y compártelo en LinkedIn con tu insignia."],
+   tareas:["Elige un dataset real, por ejemplo de datos abiertos de tu país o de TidyTuesday.","Impórtalo y límpialo con dplyr y tidyr.","Crea al menos 4 gráficos con ggplot2 que respondan preguntas concretas.","Aplica una prueba t o una regresión lineal e interpreta el resultado en palabras sencillas.","Entrégalo como informe de R Markdown en GitHub y compártelo en LinkedIn con tu constancia."],
    principal:{nombre:"Datos abiertos del Perú",fuente:"Gobierno del Perú",url:"https://www.datosabiertos.gob.pe/",idioma:"Español",tipo:"Práctica"},
    extra:{nombre:"Datasets semanales de TidyTuesday",url:"https://github.com/rfordatascience/tidytuesday"},
    goto:"Git & GitHub"}}
@@ -3181,7 +3231,7 @@ RUTAS_V2["Tableau"]={
     alternativas:[]}
   ],
   checkpoint:{k:"pf",proyecto:true,titulo:"Tu dashboard de Tableau para el portafolio",desc:"Un dashboard con datos reales, publicado en tu perfil, que puedes enlazar en tu CV.",min:360,
-   tareas:["Elige datos reales que te interesen, por ejemplo de datos abiertos de tu país.","Define 3 preguntas que tu dashboard debe responder.","Usa al menos un campo calculado, un parámetro y un cálculo de tabla o LOD.","Diseña un dashboard con filtros interactivos y una historia de 3 a 5 pantallas.","Publícalo en Tableau Public y compártelo en LinkedIn con tu insignia."],
+   tareas:["Elige datos reales que te interesen, por ejemplo de datos abiertos de tu país.","Define 3 preguntas que tu dashboard debe responder.","Usa al menos un campo calculado, un parámetro y un cálculo de tabla o LOD.","Diseña un dashboard con filtros interactivos y una historia de 3 a 5 pantallas.","Publícalo en Tableau Public y compártelo en LinkedIn con tu constancia."],
    principal:{nombre:"Datos abiertos del Perú",fuente:"Gobierno del Perú",url:"https://www.datosabiertos.gob.pe/",idioma:"Español",tipo:"Práctica"},
    extra:{nombre:"Más datasets en Kaggle",url:"https://www.kaggle.com/datasets"},
    goto:"Git & GitHub"}}
@@ -3278,7 +3328,7 @@ function renderGuias(){
   grid.innerHTML=GUIAS.map(function(S){
     var first=S.partes[0];var n=S.partes.length;
     return '<article class="gv-card" style="--gv:'+S.color+';">'+
-      '<button type="button" class="gv-cover" data-guia="'+esc(first.id)+'" aria-label="Abrir '+esc(S.nombre)+', parte '+first.n+': '+esc(first.titulo)+'"><img src="'+guiaCover(first.id)+'" alt="" loading="lazy" width="480" height="600"><span class="gv-cover-tag">'+EYE+'Ver la guía</span></button>'+
+      '<button type="button" class="gv-cover" data-guia="'+esc(first.id)+'" aria-label="Ver la guía: '+esc(S.nombre)+', parte '+first.n+', '+esc(first.titulo)+'"><img src="'+guiaCover(first.id)+'" alt="" loading="lazy" width="480" height="600"><span class="gv-cover-tag">'+EYE+'Ver la guía</span></button>'+
       '<div class="gv-body"><div class="gv-kicker">Serie · '+n+(n===1?' parte publicada':' partes publicadas')+'</div><h3 class="gv-title">'+esc(S.nombre)+'</h3><p class="gv-desc">'+esc(S.desc)+'</p>'+
       '<ol class="gv-parts">'+S.partes.map(function(p){var seen=vistas.indexOf(p.id)>=0;
         return '<li><button type="button" class="gv-part'+(seen?' seen':'')+'" data-guia="'+esc(p.id)+'"><span class="gv-n" aria-hidden="true">'+(seen?CHK:p.n)+'</span><span class="gv-pt"><strong>Parte '+p.n+': '+esc(p.titulo)+'</strong><small>'+esc(p.temas)+'</small></span><span class="gv-pm">'+(seen?'Vista':p.paginas+' págs.')+'</span></button></li>';}).join("")+
@@ -3291,7 +3341,7 @@ function renderGuias(){
 var gvState={id:null,pg:1,opener:null};
 function openGuia(id,opener){
   var g=GUIA_IDX[id];var dlg=document.getElementById("gvViewer");if(!g||!dlg)return;
-  glowEvento("guia-abierta");
+  glowEvento("guia-abierta");glowEvento("guia-abierta-"+glowSlug(id));
   gvState.id=id;gvState.pg=1;if(opener)gvState.opener=opener;
   document.getElementById("gvKicker").textContent=g.serie.nombre+" · Parte "+g.parte.n;
   document.getElementById("gvTitle").textContent=g.parte.titulo;
@@ -3312,7 +3362,7 @@ function showGuiaPage(){
   document.getElementById("gvPrev").disabled=n<=1;document.getElementById("gvNextPg").disabled=n>=tot;
   var nx=document.getElementById("gvNextPart"),next=g.serie.partes[g.i+1];
   if(n>=tot){
-    var v=guiasVistas();if(v.indexOf(gvState.id)<0){v.push(gvState.id);lsSet("edutech-guias",v);renderGuias();logActivity();if(typeof ranaRefrescar==="function")ranaRefrescar();}
+    var v=guiasVistas();if(v.indexOf(gvState.id)<0){glowEvento("guia-terminada");glowEvento("guia-terminada-"+glowSlug(gvState.id));v.push(gvState.id);lsSet("edutech-guias",v);renderGuias();logActivity();if(typeof ranaRefrescar==="function")ranaRefrescar();}
     if(next){nx.textContent="Siguiente: Parte "+next.n+" →";nx.dataset.next=next.id;nx.hidden=false;}
     else{nx.textContent="Ir a la ruta de "+g.serie.tema+" →";nx.dataset.next="";nx.dataset.tema=g.serie.tema;nx.hidden=false;}
   }else nx.hidden=true;
@@ -3826,17 +3876,16 @@ function temaStats(tema){
   var d=all.filter(function(x){return done.has(x.id);}).length;
   return {tema:tema,total:all.length,done:d,pct:all.length?Math.round(d/all.length*100):0,byLvl:byLvl};
 }
-var MS_LABELS=["","Ruta iniciada","Nivel Básico","Nivel Intermedio","Nivel Avanzado"];
+var MS_LABELS=["","Nivel Básico","Nivel Intermedio","Nivel Avanzado"];
 function lvlNeed(total){return Math.ceil(total*0.6-1e-9);}
 function lvlNeedT(tema,total){return RUTAS_V2[tema]?total:lvlNeed(total);}
 function lvlOk(s,n){var x=s.byLvl[n];return x.total===0||x.done>=lvlNeedT(s.tema,x.total);}
 function milestoneRank(tema){
   var s=temaStats(tema);
-  if(s.done===0)return 0;
-  if(!lvlOk(s,"Básico"))return 1;
-  if(!lvlOk(s,"Intermedio"))return 2;
-  if(!lvlOk(s,"Avanzado"))return 3;
-  return 4;
+  if(s.done===0||!lvlOk(s,"Básico"))return 0;
+  if(!lvlOk(s,"Intermedio"))return 1;
+  if(!lvlOk(s,"Avanzado"))return 2;
+  return 3;
 }
 function setDoneBtnState(b,d){
   b.classList.toggle("is-done",d);
@@ -3857,7 +3906,9 @@ function toggleDone(btn,ev){
   var after=milestoneRank(tema);
   refreshProgressUI();
   if(typeof ranaRefrescar==="function")ranaRefrescar();
-  if(nowDone&&after>before)showToast("Insignia desbloqueada: "+MS_LABELS[after]+" de "+tema);
+  if(nowDone){glowEvento("ruta-paso-hecho");glowEvento("ruta-paso-"+glowSlug(tema));}
+  if(nowDone&&after>before)glowEvento("ruta-nivel-"+glowSlug(tema)+"-"+RT_NIV[after]);
+  if(nowDone&&after>before)showToast("Constancia desbloqueada: "+MS_LABELS[after]+" de "+tema);
   else showToast(nowDone?"Recurso completado. ¡Sigue así!":"Marcado como pendiente");
 }
 function goToTema(tema){
@@ -3913,6 +3964,7 @@ function updateMiProgreso(){
   document.getElementById("mpDone").textContent=nDone;
   document.getElementById("mpStreak").textContent=streak;
   document.getElementById("mpRutas").textContent=rutas;
+  badges+=ctNivelLogrado(lsGet("edutech-practica-sql",null));
   document.getElementById("mpBadges").textContent=badges;
   document.getElementById("mpImpactT").textContent=impactMessage(nDone);
   var parts=[];
@@ -3969,31 +4021,19 @@ function fallbackCopy(t,msg){
   ta.remove();
 }
 
-// ---------- Insignia para LinkedIn (canvas) ----------
-// La insignia se comparte fuera de la página, así que siempre usa los colores de Foco
-var BD_C={fondo1:"#0B1222",fondo2:"#14213D",fondo3:"#24406B",brillo1:"rgba(59,123,200,0.30)",brillo2:"rgba(230,201,138,0.18)",
-  rejilla:"rgba(184,201,224,0.05)",borde:"rgba(184,201,224,0.20)",marca:"#E6C98A",tenue:"rgba(184,201,224,0.72)",
-  rayoA:"rgba(184,201,224,0.25)",rayoB:"rgba(230,201,138,0.5)",aroA:"#3B7BC8",aroB:"#E6C98A",discoA:"#24406B",discoB:"#0D1629",
-  punteado:"rgba(184,201,224,0.25)",texto:"#F5F7FA",puntoOn:"#E6C98A",puntoOff:"rgba(184,201,224,0.22)",
-  pastilla:"#9B2C3B",pastillaTxt:"#FFFFFF",frase:"rgba(245,247,250,0.9)",temaA:"#8FB8E8",temaB:"#E6C98A",
-  linea:"rgba(184,201,224,0.35)",dato:"rgba(184,201,224,0.82)",nota:"rgba(184,201,224,0.6)"};
-var BADGE_L1=["","Comencé la ruta de","Completé el nivel Básico de","Completé el nivel Intermedio de","Completé el nivel Avanzado de"];
-var BADGE_PILL=["","RUTA INICIADA","NIVEL BÁSICO","NIVEL INTERMEDIO","NIVEL AVANZADO"];
+// ---------- Constancia de ruta: mismo formato que la de la practica ----------
 var BADGE_TAG={"SQL":"SQL","Excel":"Excel","Python":"Python","Power BI":"PowerBI","Estadística":"Estadistica","Machine Learning":"MachineLearning","Git & GitHub":"GitHub","R":"RStats","Tableau":"Tableau"};
+var RT_NIV=["","básico","intermedio","avanzado"];
 function updateBadgeSelect(){
   var sel=document.getElementById("bdTema");if(!sel)return;
   var prev=sel.value;var best=null,bestScore=-1;
   sel.innerHTML=getTemas().map(function(t){
     var r=milestoneRank(t);var s=temaStats(t);
     if(r>0&&r*1000+s.done>bestScore){bestScore=r*1000+s.done;best=t;}
-    return '<option value="'+esc(t)+'"'+(r?'':' disabled')+'>'+esc(t)+(r?' · '+MS_LABELS[r]:' · sin progreso')+'</option>';
+    return '<option value="'+esc(t)+'"'+(r?'':' disabled')+'>'+esc(t)+(r?' · '+MS_LABELS[r]:' · aún sin nivel completo')+'</option>';
   }).join("");
-  if(prev&&milestoneRank(prev)>0)sel.value=prev;else if(best)sel.value=best;
+  if(prev&&milestoneRank(prev)>0)sel.value=prev;else if(best)sel.value=best;else sel.value="";
 }
-function bdRound(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function bdFit(c,text,tpl,size,maxW){do{c.font=tpl.replace("SZ",size);if(c.measureText(text).width<=maxW)break;size-=2;}while(size>16);}
-function bdLS(c,v){if("letterSpacing" in c)c.letterSpacing=v;}
-var bdFontsReady=false;
 function drawBadge(){
   var cv=document.getElementById("bdCanvas");if(!cv)return Promise.resolve();
   var sel=document.getElementById("bdTema");var tema=sel?sel.value:"";
@@ -4002,45 +4042,16 @@ function drawBadge(){
   var dl=document.getElementById("bdDownload"),cp=document.getElementById("bdCopy"),li=document.getElementById("bdLinkedIn");
   if(!rank){lock.style.display="flex";dl.disabled=true;cp.disabled=true;li.style.pointerEvents="none";li.style.opacity="0.4";li.setAttribute("aria-disabled","true");li.tabIndex=-1;return Promise.resolve();}
   lock.style.display="none";dl.disabled=false;cp.disabled=false;li.style.pointerEvents="";li.style.opacity="";li.removeAttribute("aria-disabled");li.removeAttribute("tabindex");
-  var fontsP=bdFontsReady||!document.fonts?Promise.resolve():Promise.all([
-    document.fonts.load('600 80px "Cormorant Garamond"'),document.fonts.load('italic 400 80px "Cormorant Garamond"'),
-    document.fonts.load('700 40px "DM Sans"'),document.fonts.load('400 24px "DM Sans"')]).then(function(){bdFontsReady=true;}).catch(function(){});
-  return fontsP.then(function(){
-    var c=cv.getContext("2d");var W=1080,H=1080,cx=W/2,cy=400;
-    c.clearRect(0,0,W,H);c.textAlign="center";c.textBaseline="alphabetic";bdLS(c,"0px");
-    var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,BD_C.fondo1);g.addColorStop(0.55,BD_C.fondo2);g.addColorStop(1,BD_C.fondo3);
-    c.fillStyle=g;c.fillRect(0,0,W,H);
-    var glow=function(x,y,r,col){var gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=gr;c.fillRect(0,0,W,H);};
-    glow(900,150,480,BD_C.brillo1);glow(140,960,520,BD_C.brillo2);
-    c.strokeStyle=BD_C.rejilla;c.lineWidth=1;
-    for(var x=0;x<=W;x+=54){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
-    for(var y=0;y<=H;y+=54){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
-    c.strokeStyle=BD_C.borde;c.lineWidth=2;bdRound(c,40,40,W-80,H-80,36);c.stroke();
-    c.fillStyle=BD_C.marca;c.font='700 22px "DM Sans", sans-serif';bdLS(c,"6px");c.fillText(BRAND_NAME.toUpperCase(),cx,112);
-    c.fillStyle=BD_C.tenue;c.font='600 17px "DM Sans", sans-serif';bdLS(c,"4px");c.fillText("INSIGNIA DE PROGRESO",cx,144);bdLS(c,"0px");
-    for(var i=0;i<24;i++){if(i>=5&&i<=7)continue;var a=i/24*Math.PI*2;var r1=205,r2=i%2?222:234;c.strokeStyle=i%2?BD_C.rayoA:BD_C.rayoB;c.lineWidth=3;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);c.stroke();}
-    var ring=c.createLinearGradient(cx-190,cy-190,cx+190,cy+190);ring.addColorStop(0,BD_C.aroA);ring.addColorStop(1,BD_C.aroB);
-    c.beginPath();c.arc(cx,cy,190,0,Math.PI*2);c.fillStyle=ring;c.fill();
-    var inner=c.createRadialGradient(cx,cy-60,20,cx,cy,172);inner.addColorStop(0,BD_C.discoA);inner.addColorStop(1,BD_C.discoB);
-    c.beginPath();c.arc(cx,cy,172,0,Math.PI*2);c.fillStyle=inner;c.fill();
-    c.beginPath();c.arc(cx,cy,150,0,Math.PI*2);c.strokeStyle=BD_C.punteado;c.lineWidth=2;c.setLineDash([4,8]);c.stroke();c.setLineDash([]);
-    var ab=TEMA_ABBR[tema]||tema.substring(0,3).toUpperCase();
-    c.fillStyle=BD_C.texto;c.font='600 '+(ab.length>=3?108:132)+'px "Cormorant Garamond", serif';c.textBaseline="middle";c.fillText(ab,cx,cy-20);
-    for(var k=1;k<=4;k++){c.beginPath();c.arc(cx+(k-2.5)*34,cy+70,9,0,Math.PI*2);c.fillStyle=k<=rank?BD_C.puntoOn:BD_C.puntoOff;c.fill();}
-    c.textBaseline="alphabetic";
-    var pill=BADGE_PILL[rank];c.font='700 22px "DM Sans", sans-serif';bdLS(c,"3px");
-    var pw=c.measureText(pill).width+64;bdRound(c,cx-pw/2,cy+168,pw,54,27);c.fillStyle=BD_C.pastilla;c.fill();
-    c.fillStyle=BD_C.pastillaTxt;c.fillText(pill,cx,cy+203);bdLS(c,"0px");
-    c.fillStyle=BD_C.frase;bdFit(c,BADGE_L1[rank],'500 SZpx "Cormorant Garamond", serif',50,900);c.fillText(BADGE_L1[rank],cx,700);
-    var tg=c.createLinearGradient(cx-260,0,cx+260,0);tg.addColorStop(0,BD_C.temaA);tg.addColorStop(1,BD_C.temaB);
-    c.fillStyle=tg;bdFit(c,tema,'italic 400 SZpx "Cormorant Garamond", serif',96,920);c.fillText(tema,cx,792);
-    c.strokeStyle=BD_C.linea;c.lineWidth=2;c.beginPath();c.moveTo(cx-60,832);c.lineTo(cx+60,832);c.stroke();
-    var nm=(document.getElementById("bdName").value||"").trim()||"Tu nombre";
-    c.fillStyle=BD_C.texto;bdFit(c,nm,'700 SZpx "DM Sans", sans-serif',40,880);c.fillText(nm,cx,886);
-    var s=temaStats(tema);var fecha=new Date().toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"});
-    c.fillStyle=BD_C.dato;c.font='400 23px "DM Sans", sans-serif';c.fillText(s.done+" de "+s.total+" recursos completados  ·  "+fecha,cx,930);
-    c.fillStyle=BD_C.nota;c.font='400 17px "DM Sans", sans-serif';c.fillText("Insignia simbólica de progreso personal · No es un certificado oficial",cx,1002);
-  });
+  var s=temaStats(tema), v2=RUTAS_V2[tema], lineas=[];
+  if(v2){ v2.niveles.slice(0,rank).forEach(function(n){ lineas.push(["Nivel "+n.nivel.toLowerCase()+":", n.meta]); }); }
+  if(!lineas.length) lineas.push(["Nivel "+RT_NIV[rank]+":", "recursos de "+tema+" completados"]);
+  return ctPintar(cv,{pill:"NIVEL "+RT_NIV[rank].toUpperCase(), nombre:document.getElementById("bdName").value,
+    logro: rank<3 ? "por completar el nivel "+RT_NIV[rank]+" de la" : "por completar la",
+    materia:"ruta de "+tema,
+    linea:s.done+" de "+s.total+" pasos de la ruta   ·   "+ctFecha(),
+    titulo:"LO QUE ESTUDIÉ EN ESTA RUTA", lineas:lineas,
+    claves:"Estudio autodirigido con recursos gratuitos, paso a paso y con checkpoints",
+    nota:"Registra los pasos que la persona marcó como completados. No es un título académico ni una certificación oficial."});
 }
 
 // =====================================================================
@@ -4132,28 +4143,9 @@ function ctCargarQR(){
   });
 }
 
-function drawCert(){
-  var cv=document.getElementById("ctCanvas"); if(!cv) return Promise.resolve();
-  var sel=document.getElementById("ctNivel");
-  var nivel=sel&&sel.value?parseInt(sel.value,10):0;
-  var lock=document.getElementById("ctLocked");
-  var dl=document.getElementById("ctDownload"), cp=document.getElementById("ctCopy");
-  var r=lsGet("edutech-practica-sql",null);
-  var max=ctNivelLogrado(r);
-  if(!nivel||nivel>max){
-    if(lock){
-      lock.style.display="flex";
-      var sig=CT_NIV[Math.min(3,max+1)];
-      var t=document.getElementById("ctLockedT"), sb=document.getElementById("ctLockedS");
-      if(t) t.textContent = max?"Te falta poco para la siguiente":"Tu primera constancia te espera";
-      if(sb) sb.textContent = sig?sig.falta:"";
-    }
-    if(dl) dl.disabled=true; if(cp) cp.disabled=true;
-    return Promise.resolve();
-  }
-  if(lock) lock.style.display="none";
-  if(dl) dl.disabled=false; if(cp) cp.disabled=false;
-
+// Pinta una constancia A4 horizontal en el lienzo. La usan la practica y las rutas.
+// D: {pill, nombre, logro, materia, linea, titulo, texto | lineas, claves, nota}
+function ctPintar(cv, D){
   var fontsP = (ctFontsReady||!document.fonts) ? Promise.resolve() : Promise.all([
     document.fonts.load('600 86px "Playfair Display"'),
     document.fonts.load('500 46px "Playfair Display"'),
@@ -4166,7 +4158,6 @@ function drawCert(){
 
   return Promise.all([fontsP, ctCargarQR()]).then(function(res){
     var qr=res[1];
-    var N=CT_NIV[nivel];
     var c=cv.getContext("2d"), W=2000, H=1414, cx=W/2;
     var TINTA="#1B2A4A", SUAVE="#7A8699", CUERPO="#34425C", DATO="#5C6B82", CLAVE="#8E9AAD";
     c.clearRect(0,0,W,H);
@@ -4209,9 +4200,9 @@ function drawCert(){
     // pastilla de nivel
     c.font='700 30px "DM Sans", sans-serif';
     if("letterSpacing" in c) c.letterSpacing="4.8px";
-    var pw=c.measureText(N.pill).width+76;
+    var pw=c.measureText(D.pill).width+76;
     ctRound(c,cx-pw/2,200,pw,68,34); c.fillStyle=TINTA; c.fill();
-    c.fillStyle="#FFFFFF"; c.fillText(N.pill,cx+3,245);
+    c.fillStyle="#FFFFFF"; c.fillText(D.pill,cx+3,245);
     if("letterSpacing" in c) c.letterSpacing="0px";
 
     // se otorga a
@@ -4221,7 +4212,7 @@ function drawCert(){
     if("letterSpacing" in c) c.letterSpacing="0px";
 
     // nombre
-    var nm=(document.getElementById("ctName").value||"").trim()||"Tu nombre";
+    var nm=(D.nombre||"").trim()||"Tu nombre";
     var sz=74; do{ c.font='600 '+sz+'px "Playfair Display", Georgia, serif';
       if(c.measureText(nm).width<=1560) break; sz-=3; }while(sz>32);
     c.fillStyle=TINTA; c.fillText(nm,cx,418);
@@ -4233,16 +4224,15 @@ function drawCert(){
 
     // logro
     c.fillStyle=TINTA; c.font='500 50px "Playfair Display", Georgia, serif';
-    c.fillText(N.logro,cx,550);
+    c.fillText(D.logro,cx,550);
     var tg=c.createLinearGradient(cx-260,0,cx+260,0);
     tg.addColorStop(0,"#C8366F"); tg.addColorStop(1,"#D81B7E");
-    c.fillStyle=tg; c.font='italic 600 72px "Playfair Display", Georgia, serif';
-    c.fillText("práctica de SQL",cx,628);
+    c.fillStyle=tg; var mz=72; do{ c.font='italic 600 '+mz+'px "Playfair Display", Georgia, serif';
+      if(c.measureText(D.materia).width<=1500) break; mz-=3; }while(mz>40);
+    c.fillText(D.materia,cx,628);
 
     // datos
-    var st=r||{};
-    var fecha=new Date().toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"});
-    var linea=ctModulosHechos(r)+" de "+CT_TOTAL+" módulos   ·   "+(st.hechos|0)+" ejercicios resueltos   ·   "+fecha;
+    var linea=D.linea;
     c.fillStyle=DATO; c.font='400 26px "DM Sans", sans-serif';
     c.fillText(linea,cx,698);
 
@@ -4253,15 +4243,34 @@ function drawCert(){
     // lo que ahora se hacer
     c.fillStyle=SUAVE; c.font='700 22px "DM Sans", sans-serif';
     if("letterSpacing" in c) c.letterSpacing="3.5px";
-    c.fillText("LO QUE AHORA SÉ HACER",cx+2,787);
+    c.fillText(D.titulo,cx+2,787);
     if("letterSpacing" in c) c.letterSpacing="0px";
-    var cuerpoSz=ctAjustar(c,N.texto,1580,5,29);
-    c.fillStyle=CUERPO; c.font='400 '+cuerpoSz+'px "DM Sans", sans-serif';
-    var yFin=ctParrafo(c,N.texto,1580,Math.round(cuerpoSz*1.66),cx,840);
-    c.fillStyle=CLAVE; c.font='400 23px "JetBrains Mono", ui-monospace, monospace';
-    if("letterSpacing" in c) c.letterSpacing="0.9px";
-    c.fillText(N.claves,cx,yFin+22);
-    if("letterSpacing" in c) c.letterSpacing="0px";
+    var yFin;
+    if(D.lineas){
+      // Rutas: una linea por nivel, con el nombre del nivel en negrita.
+      var n=D.lineas.length, alto=58, y0=Math.round(905-(n-1)*alto/2), k;
+      for(k=0;k<n;k++){
+        var et=D.lineas[k][0]+"  ", tx=D.lineas[k][1], fz=31, wa, wb;
+        do{ c.font='700 '+fz+'px "DM Sans", sans-serif'; wa=c.measureText(et).width;
+            c.font='400 '+fz+'px "DM Sans", sans-serif'; wb=c.measureText(tx).width;
+            if(wa+wb<=1580) break; fz-=1; }while(fz>20);
+        var x0=cx-(wa+wb)/2; c.textAlign="left";
+        c.fillStyle=TINTA;  c.font='700 '+fz+'px "DM Sans", sans-serif'; c.fillText(et,x0,y0+k*alto);
+        c.fillStyle=CUERPO; c.font='400 '+fz+'px "DM Sans", sans-serif'; c.fillText(tx,x0+wa,y0+k*alto);
+        c.textAlign="center";
+      }
+      yFin=y0+(n-1)*alto+44;
+    }else{
+      var cuerpoSz=ctAjustar(c,D.texto,1580,5,29);
+      c.fillStyle=CUERPO; c.font='400 '+cuerpoSz+'px "DM Sans", sans-serif';
+      yFin=ctParrafo(c,D.texto,1580,Math.round(cuerpoSz*1.66),cx,840);
+    }
+    if(D.claves){
+      c.fillStyle=CLAVE; c.font=D.lineas?'400 24px "DM Sans", sans-serif':'400 23px "JetBrains Mono", ui-monospace, monospace';
+      if("letterSpacing" in c) c.letterSpacing="0.9px";
+      c.fillText(D.claves,cx,yFin+22);
+      if("letterSpacing" in c) c.letterSpacing="0px";
+    }
 
     // pie: izquierda
     c.textAlign="left";
@@ -4279,7 +4288,7 @@ function drawCert(){
     c.fillStyle=DATO; c.font='700 23px "DM Sans", sans-serif';
     c.fillText("Constancia de progreso personal",cx,1217);
     c.fillStyle="#A6B0C0"; c.font='400 19px "DM Sans", sans-serif';
-    ctParrafo(c,"Acredita la práctica completada en la plataforma. No es un título académico ni una certificación oficial.",600,28,cx,1252);
+    ctParrafo(c,D.nota,600,28,cx,1252);
 
     // pie: derecha, QR
     if(qr) c.drawImage(qr,1700,1144,124,124);
@@ -4289,7 +4298,35 @@ function drawCert(){
     c.textAlign="center";
   });
 }
+function ctFecha(){return new Date().toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"});}
+function drawCert(){
+  var cv=document.getElementById("ctCanvas"); if(!cv) return Promise.resolve();
+  var sel=document.getElementById("ctNivel");
+  var nivel=sel&&sel.value?parseInt(sel.value,10):0;
+  var lock=document.getElementById("ctLocked");
+  var dl=document.getElementById("ctDownload"), cp=document.getElementById("ctCopy");
+  var r=lsGet("edutech-practica-sql",null);
+  var max=ctNivelLogrado(r);
+  if(!nivel||nivel>max){
+    if(lock){
+      lock.style.display="flex";
+      var sig=CT_NIV[Math.min(3,max+1)];
+      var t=document.getElementById("ctLockedT"), sb=document.getElementById("ctLockedS");
+      if(t) t.textContent = max?"Te falta poco para la siguiente":"Tu primera constancia te espera";
+      if(sb) sb.textContent = sig?sig.falta:"";
+    }
+    if(dl) dl.disabled=true; if(cp) cp.disabled=true;
+    return Promise.resolve();
+  }
+  if(lock) lock.style.display="none";
+  if(dl) dl.disabled=false; if(cp) cp.disabled=false;
 
+  var N=CT_NIV[nivel], st=r||{};
+  return ctPintar(cv,{pill:N.pill, nombre:document.getElementById("ctName").value, logro:N.logro, materia:"práctica de SQL",
+    linea:ctModulosHechos(r)+" de "+CT_TOTAL+" módulos   ·   "+(st.hechos|0)+" ejercicios resueltos   ·   "+ctFecha(),
+    titulo:"LO QUE AHORA SÉ HACER", texto:N.texto, claves:N.claves,
+    nota:"Acredita la práctica completada en la plataforma. No es un título académico ni una certificación oficial."});
+}
 function certTexto(){
   var sel=document.getElementById("ctNivel");
   var nivel=sel&&sel.value?parseInt(sel.value,10):0;
@@ -4336,10 +4373,12 @@ function initCert(){
       var nombres=["","basico","intermedio","avanzado"];
       var n=parseInt(document.getElementById("ctNivel").value,10)||1;
       var a=document.createElement("a");
+      glowEvento("constancia-practica-"+nombres[n]);
       a.download="constancia-sql-"+nombres[n]+".png";
       a.href=cv.toDataURL("image/png");
       document.body.appendChild(a); a.click(); a.remove();
       showToast("Constancia descargada");
+      encuestaMostrar(document.getElementById("ctDownload"));
     });
   });
   document.getElementById("ctCopy").addEventListener("click",function(){
@@ -4348,9 +4387,55 @@ function initCert(){
   updateCertSelect(); drawCert();
 }
 
+
+// ---------- Encuesta opcional: tres clics, anonima, una sola vez ----------
+var ENC_PREG=[
+ ["edad","¿Qué edad tienes?",[["menos-de-18","Menos de 18"],["18-24","18 a 24"],["25-34","25 a 34"],["35-44","35 a 44"],["45-o-mas","45 o más"]]],
+ ["genero","¿Con qué género te identificas?",[["mujer","Mujer"],["hombre","Hombre"],["otro","Otro"],["prefiero-no-decir","Prefiero no decir"]]],
+ ["ocupacion","¿A qué te dedicas hoy?",[["estudio","Estudio"],["trabajo-en-datos-o-tecnologia","Trabajo en datos o tecnología"],["trabajo-en-otra-area","Trabajo en otra área"],["busco-trabajo","Busco trabajo"]]]
+];
+function encuestaMostrar(boton){
+  try{
+    if(lsGet("edutech-encuesta",null)||document.getElementById("encuesta")||!boton)return;
+    var panel=boton.closest(".mp-panel"), acciones=boton.closest(".bd-actions"); if(!panel||!acciones)return;
+    var caja=document.createElement("div"); caja.className="enc"; caja.id="encuesta";
+    var h='<div class="enc-t">¿Me cuentas un poco de ti?</div>'+
+          '<div class="enc-s">Son tres clics y es anónimo: no se guarda tu nombre ni ningún dato que te identifique. Me ayuda a saber para quién estoy construyendo Glow STEM.</div>';
+    ENC_PREG.forEach(function(p){
+      h+='<fieldset class="enc-g" data-p="'+p[0]+'"><legend>'+p[1]+'</legend><div class="enc-ops">'+
+         p[2].map(function(o){return '<button type="button" class="enc-op" aria-pressed="false" data-v="'+o[0]+'">'+o[1]+'</button>';}).join("")+
+         '</div></fieldset>';
+    });
+    h+='<div class="enc-pie"><span id="encEstado" role="status" aria-live="polite"></span><button type="button" class="enc-no" id="encNo">Ahora no</button></div>';
+    caja.innerHTML=h;
+    acciones.insertAdjacentElement("afterend",caja);
+    glowEvento("encuesta-mostrada");
+    var resp={};
+    caja.addEventListener("click",function(ev){
+      var op=ev.target.closest(".enc-op");
+      if(op){
+        var g=op.closest(".enc-g"), p=g.dataset.p; if(resp[p])return;      /* una respuesta por pregunta */
+        resp[p]=op.dataset.v; op.setAttribute("aria-pressed","true");
+        g.querySelectorAll(".enc-op").forEach(function(b){if(b!==op)b.disabled=true;});
+        glowEvento("encuesta-"+p+"-"+op.dataset.v);
+        if(Object.keys(resp).length===ENC_PREG.length){
+          lsSet("edutech-encuesta","respondida"); glowEvento("encuesta-completa");
+          document.getElementById("encEstado").textContent="¡Gracias! Con esto ya me ayudaste.";
+          document.getElementById("encNo").hidden=true;
+          setTimeout(function(){caja.remove();},3500);
+        }
+        return;
+      }
+      if(ev.target.closest("#encNo")){
+        lsSet("edutech-encuesta",Object.keys(resp).length?"parcial":"omitida"); caja.remove();
+      }
+    });
+  }catch(e){}
+}
+
 function badgeText(){
   var tema=document.getElementById("bdTema").value;var r=milestoneRank(tema);var s=temaStats(tema);
-  var logros=["","Empecé mi ruta de aprendizaje de "+tema,"Completé el nivel Básico de mi ruta de "+tema,"Completé el nivel Intermedio de mi ruta de "+tema,"Completé el nivel Avanzado de mi ruta de "+tema];
+  var logros=["","Completé el nivel básico de mi ruta de "+tema,"Completé el nivel intermedio de mi ruta de "+tema,"Completé la ruta de "+tema];
   var t=logros[r]+". Llevo "+s.done+" recursos completados, aprendiendo de forma autodidacta con recursos gratuitos.\n\nCada paso cuenta, y sigo avanzando.";
   var u=pageUrl();if(u)t+="\n\nEstos son los recursos que estoy usando: "+u;
   t+="\n\n#"+(BADGE_TAG[tema]||"Datos")+" #AprendizajeContinuo #AnalisisDeDatos";
@@ -4366,9 +4451,11 @@ function initBadge(){
     glowEvento("constancia-descargada");
     drawBadge().then(function(){
       var cv=document.getElementById("bdCanvas");var tema=document.getElementById("bdTema").value;
+      glowEvento("constancia-ruta-"+glowSlug(tema)+"-"+RT_NIV[milestoneRank(tema)]);
       var slug=tema.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");
-      var a=document.createElement("a");a.download="insignia-"+slug+".png";a.href=cv.toDataURL("image/png");
-      document.body.appendChild(a);a.click();a.remove();showToast("Insignia descargada");
+      var a=document.createElement("a");a.download="constancia-ruta-"+slug+"-"+RT_NIV[milestoneRank(tema)]+".png";a.href=cv.toDataURL("image/png");
+      document.body.appendChild(a);a.click();a.remove();showToast("Constancia descargada");
+      encuestaMostrar(document.getElementById("bdDownload"));
     });
   });
   document.getElementById("bdCopy").addEventListener("click",function(){copyText(badgeText(),"Texto copiado. Pégalo en tu publicación de LinkedIn");});
@@ -4500,6 +4587,7 @@ function showView(v,o){
   o=o||{};
   if(VIEWS.indexOf(v)<0)v="inicio";
   if(v==="practica")glowEvento("practica-abierta");
+  if(window.__vistaMedida!==v){window.__vistaMedida=v;glowEvento("vista-"+v);}
   var d=document.documentElement,prev=d.getAttribute("data-view");
   if(o.push!==false&&prev){try{history.replaceState({v:prev,y:window.scrollY},"");}catch(e){}}
   d.setAttribute("data-view",v);
@@ -4605,7 +4693,7 @@ renderLabProgress();
 function ranaDatos(){
   var pr=lsGet("edutech-practica-sql",null)||{};
   var niveles=0,insignias=0;
-  getTemas().forEach(function(t){var r=milestoneRank(t);if(r>=1)insignias++;if(r>=2)niveles++;});
+  getTemas().forEach(function(t){var r=milestoneRank(t);if(temaStats(t).done>0)insignias++;if(r>=1)niveles++;});
   return {ejercicios:pr.hechos||0,modulos:pr.completos||0,niveles:niveles,
           guias:guiasVistas().length,insignias:insignias};
 }
@@ -4670,6 +4758,8 @@ function ranaRefrescar(avisar){
 }
 document.addEventListener("click",function(ev){
   if(ev.target.closest("#gvPdf"))glowEvento("guia-pdf");
+  if(ev.target.closest(".ccard-btn"))glowEvento("curso-abierto");
+  if(ev.target.closest(".copiar-texto,#bdCopy,#ctCopy,#bdLinkedIn"))glowEvento("texto-linkedin-copiado");
   var q=ev.target.closest("[data-quitar]");
   if(q){var p=RANA.estado().puestas||{};delete p[q.dataset.quitar];RANA.guardar({puestas:p});ranaRender();return;}
   var b=ev.target.closest("[data-poner]");

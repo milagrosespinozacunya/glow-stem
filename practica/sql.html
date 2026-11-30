@@ -13,8 +13,14 @@ window.GLOW_MEDICION="glowstem";
 function glowEvento(n){try{
   var emb=false;try{emb=window.self!==window.top;}catch(e){emb=true;}
   if(emb){parent.postMessage({tipo:"edutech:evento",nombre:n},"*");return;}
-  if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:n,title:n,event:true});
+  if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:n,title:n,event:true});return;}
+  if(GLOW_COLA.length<40)GLOW_COLA.push(n);
 }catch(e){}}
+var GLOW_COLA=[];
+(function vaciar(i){
+  if(window.goatcounter&&window.goatcounter.count){GLOW_COLA.splice(0).forEach(glowEvento);return;}
+  if(i<40)setTimeout(function(){vaciar(i+1);},500);
+})(0);
 </script>
 <meta name="description" content="Aprende SQL desde cero escribiendo consultas reales en tu navegador: 15 módulos, ejercicios con pistas y una base de datos de práctica. Gratis y sin registrarte.">
 
@@ -436,6 +442,7 @@ textarea,.editor,pre,code,kbd,samp,.tecla,[style*="--mono"],[class*="codigo"]{
   .chuleta-panel{border-radius:20px;border-bottom:1px solid var(--rosa-borde);max-height:68vh}
 }
 .pie{padding-bottom:88px}
+body:has(#portada:not(.oculto)) .chuleta-boton{display:none}
 @media (prefers-reduced-motion:reduce){.chuleta-aviso{transition:none}}
 
 </style>
@@ -664,7 +671,7 @@ var BLOQUES=[
  {id:"b3",piezas:["lentes","lentesSol"],texto:"Completa tres módulos de la Práctica de SQL",corto:"3 módulos",campo:"modulos",meta:3},
  {id:"b4",piezas:["planta","cactus"],texto:"Termina un nivel completo en cualquier ruta",corto:"1 nivel de ruta",campo:"niveles",meta:1},
  {id:"b5",piezas:["flor","hoja"],texto:"Lee una guía visual de principio a fin",corto:"1 guía leída",campo:"guias",meta:1},
- {id:"b6",piezas:["terno","vestido"],texto:"Desbloquea tu primera insignia en una ruta",corto:"1 insignia",campo:"insignias",meta:1},
+ {id:"b6",piezas:["terno","vestido"],texto:"Marca como hecho tu primer paso en una ruta",corto:"1 paso de ruta",campo:"insignias",meta:1},
  {id:"b7",piezas:["mono","gorro"],texto:"Llega a 7 días de racha",corto:"racha de 7",campo:"racha",meta:7},
  {id:"b8",piezas:["sombrero","hongo"],texto:"Llega a 14 días de racha",corto:"racha de 14",campo:"racha",meta:14},
  {id:"b9",piezas:["corona","coronaFlores"],texto:"Llega a 30 días de racha",corto:"racha de 30",campo:"racha",meta:30}];
@@ -3087,12 +3094,22 @@ else iniciar();
       setTimeout(function(){g.hidden=true;},320);},9500);
   }
   /* las piezas que se ganan practicando se avisan aquí mismo, sin salir del laboratorio */
-  var modulosAntes=null;
+  var modulosAntes=null,idsAntes=null;
   function revisarArmario(){
     var pr={};try{pr=JSON.parse(localStorage.getItem("edutech-practica-sql")||"{}")||{};}catch(e){}
     if(window.glowEvento){
       if(modulosAntes!==null&&(pr.completos||0)>modulosAntes)glowEvento("modulo-completo");
       modulosAntes=pr.completos||0;
+      var idsAhora=pr.ids||[];
+      if(idsAntes!==null){
+        idsAhora.forEach(function(id){
+          if(idsAntes.indexOf(id)>=0)return;
+          var pos=-1;try{MODULOS.forEach(function(m,i){if(m.id===id)pos=i+1;});}catch(e){}
+          if(id==="reto")glowEvento("reto-final-completo");
+          else if(pos>0)glowEvento("modulo-"+(pos<10?"0":"")+pos+"-completo");
+        });
+      }
+      idsAntes=idsAhora.slice();
     }
     if(typeof RANA==="undefined")return;
     var nuevas=RANA.recalcular({ejercicios:pr.hechos||0,modulos:pr.completos||0});
@@ -3150,11 +3167,13 @@ else iniciar();
     var n=ejResueltos();
     if(ejAntes===null){ejAntes=n;return;}
     if(n<=ejAntes)return;            /* volver a revisar uno ya resuelto no cuenta */
+    [5,15,30].forEach(function(h){if(n>=h&&ejAntes<h&&window.glowEvento)glowEvento("ejercicios-"+h);});
     ejAntes=n;
     if(huboPieza||n%2!==0)return;    /* si acaba de ganar una pieza, ese aviso manda */
     decirLibre("\u00a1Ya van "+n+" ejercicios resueltos! "+loQueFalta());
   }
-  setTimeout(function(){if(ejAntes===null)ejAntes=ejResueltos();},0);
+  setTimeout(function(){if(ejAntes===null)ejAntes=ejResueltos();
+    try{var p0=JSON.parse(localStorage.getItem("edutech-practica-sql")||"{}")||{};if(idsAntes===null)idsAntes=(p0.ids||[]).slice();if(modulosAntes===null)modulosAntes=p0.completos||0;}catch(e){}},0);
   window.ranitaEvento=function(tipo,id){
     if(tipo==="error"){
       fallos[id]=(fallos[id]||0)+1;
